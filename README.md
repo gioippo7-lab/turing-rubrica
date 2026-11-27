@@ -2,9 +2,9 @@
 
 Progetto di Rubrica per iter di Turing.
 
-Rubrica telefonica in Java 21 + Swing, con persistenza su file `informazioni.txt`.
-Le estensioni facoltative della traccia (un file per persona, login, toolbar, MySQL via JDBC)
-non sono implementate.
+Rubrica telefonica in Java 21 + Swing. Le persone sono salvate nella cartella `informazioni`,
+un file per persona (estensione 1 della traccia). Le altre estensioni facoltative (login, toolbar,
+MySQL via JDBC) non sono implementate.
 
 ## Requisiti
 
@@ -43,18 +43,20 @@ I test della GUI vengono saltati automaticamente se non c'è un display
 - Senza una riga selezionata, Modifica ed Elimina mostrano un messaggio che chiede di selezionarne una.
 - Nell'editor Invio = Salva ed Esc = Annulla; se i dati non sono validi compaiono gli errori e
   l'editor resta aperto.
-- Ogni modifica viene salvata subito su `informazioni.txt`.
+- Ogni modifica viene salvata subito nella cartella `informazioni`.
 
 ## Struttura
 
 ```
 src/main/java/org/turing/addressbook/
 ├── App.java          composition root: crea e collega gli strati, carica i dati, avvia la GUI sull'EDT
-├── AppPaths.java     posizione di informazioni.txt (accanto a Rubrica.jar)
+├── AppPaths.java     posizione della cartella informazioni (accanto a Rubrica.jar)
 ├── constraints/      PersonaConstraints: limiti e messaggi dei vincoli
 ├── model/            Persona con le annotazioni Jakarta Validation
 ├── validation/       PersonaValidator: verifica i vincoli con Hibernate Validator
-├── persistence/      IPersonaRepository, FilePersonaRepository (informazioni.txt), PersonaFormat
+├── persistence/      IPersonaRepository; FolderPersonaRepository (cartella, usato dall'app),
+│                     FilePersonaRepository (file unico informazioni.txt, alternativa);
+│                     PersonaFormat (formato della riga), TextFiles (lettura/scrittura sicura)
 ├── service/          IPersonaService + PersonaService: lista persone, salvataggio, notifiche
 └── ui/               IMainView + MainFrame (finestra principale), MainPresenter (logica dei bottoni),
                       PersonaTableModel (tabella), PersonaEditorDialog + PersonaForm (editor)
@@ -70,26 +72,33 @@ src/main/java/org/turing/addressbook/
 
 ## Dati
 
-Il file `informazioni.txt` viene creato al primo salvataggio nella cartella in cui si trova
+La cartella `informazioni` viene creata al primo salvataggio nella cartella in cui si trova
 `Rubrica.jar` (oppure nella cartella di lavoro quando si avvia dall'IDE, o in quella indicata con
-`-Drubrica.dir`). Formato, una persona per riga:
+`-Drubrica.dir`). Contiene un file per persona, `Persona1.txt`, `Persona2.txt`, ..., nell'ordine
+della tabella. Ogni file ha una riga nel formato della traccia:
 
 ```
 Steve;Jobs;via Cupertino 13;0612344;56
 ```
 
-- Il file è in UTF-8 (un eventuale BOM iniziale viene ignorato); le righe vuote sono saltate.
-- Le righe malformate (numero di campi diverso da 5 o età non numerica) vengono scartate e
-  all'avvio un messaggio dice quante sono.
-- Se il file non esiste la rubrica parte vuota; se esiste ma non si può leggere (es. non è UTF-8)
+- Il nome del file dipende dalla posizione, non da nome e cognome: gli omonimi (anche identici)
+  hanno file diversi. Dopo un'eliminazione i file vengono rinumerati e l'ultimo viene cancellato.
+- I file si leggono in ordine numerico (`Persona2.txt` prima di `Persona10.txt`). Gli altri file
+  della cartella (es. `note.txt`) vengono ignorati e non vengono mai toccati.
+- I file sono in UTF-8 (un eventuale BOM iniziale viene ignorato); le righe vuote sono saltate.
+- I file malformati (vuoti, con più di una persona, con un numero di campi diverso da 5 o l'età
+  non numerica) vengono scartati e all'avvio un messaggio dice quanti sono.
+- Se la cartella non esiste la rubrica parte vuota; se un file non si può leggere (es. non è UTF-8)
   compare un errore e la rubrica non si apre, per non sovrascrivere i dati al primo salvataggio.
-- Ogni salvataggio riscrive l'intera lista su `informazioni.txt.tmp` e poi sostituisce il file
-  originale in un'unica operazione: un'interruzione non lascia un file a metà.
+- Ogni file viene scritto su `PersonaN.txt.tmp` e poi sostituito in un'unica operazione. I file in
+  più vengono cancellati solo dopo aver scritto tutti gli altri: un'interruzione non fa perdere persone.
+- Un eventuale `informazioni.txt` della versione base non viene letto né importato. Per tornare al
+  file unico basta cambiare in `App` la riga che crea il repository (`FilePersonaRepository`).
 
 ## Consegna
 
 1. `mvn clean package` → `target/Rubrica.jar` (contiene già Hibernate Validator; basta una JVM).
-2. Copiare `Rubrica.jar` in una cartella qualsiasi: `informazioni.txt` verrà creato lì accanto.
+2. Copiare `Rubrica.jar` in una cartella qualsiasi: la cartella `informazioni` verrà creata lì accanto.
 3. Sul computer di destinazione serve **Java 21 o successivo** (`java -version`). Con una versione
    precedente il jar non parte (`UnsupportedClassVersionError`).
 4. Se il doppio click non apre nulla, il file `.jar` non è associato a Java: avviare con
@@ -99,7 +108,7 @@ Checklist manuale con il doppio click su `Rubrica.jar` (non dall'IDE):
 
 | # | Prova | Atteso |
 |---|---|---|
-| — | primo avvio senza `informazioni.txt` | rubrica vuota, nessun errore |
+| — | primo avvio senza la cartella `informazioni` | rubrica vuota, nessun errore |
 | — | Modifica / Elimina senza selezione | `Per modificare è necessario prima selezionare una persona.` / `Per eliminare è necessario prima selezionare una persona.` |
 | 1 | Nuovo → compilo → Salva | la persona compare in tabella (Nome, Cognome, Telefono) |
 | 2 | seleziono → Modifica | l'editor mostra tutti i dati della persona |
@@ -107,5 +116,6 @@ Checklist manuale con il doppio click su `Rubrica.jar` (non dall'IDE):
 | — | Annulla nell'editor | nessuna modifica |
 | — | età non numerica → Salva | messaggio di errore, l'editor resta aperto |
 | 4 | chiudo e riapro | i dati sono ancora tutti lì |
-| 5 | apro `informazioni.txt` | una riga per persona, `nome;cognome;indirizzo;telefono;eta` |
+| 5 | apro la cartella `informazioni` | un `PersonaN.txt` per persona, nell'ordine della tabella, con `nome;cognome;indirizzo;telefono;eta` |
+| E1 | due omonimi, poi elimino il primo | due file distinti; dopo l'eliminazione resta solo `Persona1.txt` |
 | 6 | stessa prova su un altro computer con Java ≥ 21 | tutto come sopra |

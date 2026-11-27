@@ -43,12 +43,13 @@ class AppPathsTest {
     }
 
     @Test
-    void dataFileIsInformazioniTxtInTheApplicationDirectory() {
+    void dataFileAndFolderAreInTheApplicationDirectory() {
         String previous = System.getProperty(AppPaths.DIRECTORY_PROPERTY);
         System.setProperty(AppPaths.DIRECTORY_PROPERTY, directory.toString());
         try {
             assertEquals(directory, AppPaths.applicationDirectory());
             assertEquals(directory.resolve("informazioni.txt"), AppPaths.dataFile());
+            assertEquals(directory.resolve("informazioni"), AppPaths.dataFolder());
         } finally {
             if (previous == null) {
                 System.clearProperty(AppPaths.DIRECTORY_PROPERTY);

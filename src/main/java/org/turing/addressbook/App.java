@@ -1,6 +1,6 @@
 package org.turing.addressbook;
 
-import org.turing.addressbook.persistence.FilePersonaRepository;
+import org.turing.addressbook.persistence.FolderPersonaRepository;
 import org.turing.addressbook.persistence.PersistenceException;
 import org.turing.addressbook.service.IPersonaService;
 import org.turing.addressbook.service.PersonaService;
@@ -35,15 +35,17 @@ public final class App {
         setUpLookAndFeel();
         useItalianDialogButtons();
 
-        File dataFile = AppPaths.dataFile().toFile();
-        FilePersonaRepository repository = new FilePersonaRepository(dataFile);
+        // Estensione 1: un file per persona nella cartella "informazioni". Per tornare al file
+        // unico informazioni.txt basta: new FilePersonaRepository(AppPaths.dataFile().toFile()).
+        File dataFolder = AppPaths.dataFolder().toFile();
+        FolderPersonaRepository repository = new FolderPersonaRepository(dataFolder);
         IPersonaService service = new PersonaService(repository);
         try {
-            service.load(); // caricamento invisibile all'utente; file assente = rubrica vuota
+            service.load(); // caricamento invisibile all'utente; cartella assente = rubrica vuota
         } catch (PersistenceException e) {
             // Non si apre la finestra: il primo salvataggio sovrascriverebbe i dati illeggibili.
             JOptionPane.showMessageDialog(null,
-                    e.getMessage() + "\n\nFile: " + dataFile.getAbsolutePath()
+                    e.getMessage() + "\n\nCartella: " + dataFolder.getAbsolutePath()
                             + "\nLa rubrica non è stata aperta per non sovrascrivere i dati.",
                     MainFrame.TITLE, JOptionPane.ERROR_MESSAGE);
             System.exit(1);
@@ -54,17 +56,17 @@ public final class App {
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
 
-        int ignored = repository.getIgnoredLineCount();
+        int ignored = repository.getIgnoredFileCount();
         if (ignored > 0) {
-            JOptionPane.showMessageDialog(frame, ignoredLinesMessage(ignored, dataFile.getName()),
+            JOptionPane.showMessageDialog(frame, ignoredFilesMessage(ignored, dataFolder.getName()),
                     MainFrame.TITLE, JOptionPane.WARNING_MESSAGE);
         }
     }
 
-    static String ignoredLinesMessage(int count, String fileName) {
+    static String ignoredFilesMessage(int count, String folderName) {
         return count == 1
-                ? "1 riga non valida di " + fileName + " è stata ignorata."
-                : count + " righe non valide di " + fileName + " sono state ignorate.";
+                ? "1 file non valido nella cartella " + folderName + " è stato ignorato."
+                : count + " file non validi nella cartella " + folderName + " sono stati ignorati.";
     }
 
     private static void setUpLookAndFeel() {

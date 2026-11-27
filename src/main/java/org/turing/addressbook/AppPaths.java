@@ -17,14 +17,21 @@ public final class AppPaths {
 
     public static final String DIRECTORY_PROPERTY = "rubrica.dir";
     public static final String DATA_FILE_NAME = "informazioni.txt";
+    public static final String DATA_FOLDER_NAME = "informazioni";
 
     public static Path applicationDirectory() {
         return resolveApplicationDirectory(System.getProperty(DIRECTORY_PROPERTY), codeLocation(),
                 Path.of(System.getProperty("user.dir")));
     }
 
+    /** File unico della traccia base (usato da {@code FilePersonaRepository}). */
     public static Path dataFile() {
         return applicationDirectory().resolve(DATA_FILE_NAME);
+    }
+
+    /** Cartella con un file per persona dell'estensione 1 (usata da {@code FolderPersonaRepository}). */
+    public static Path dataFolder() {
+        return applicationDirectory().resolve(DATA_FOLDER_NAME);
     }
 
     /**
