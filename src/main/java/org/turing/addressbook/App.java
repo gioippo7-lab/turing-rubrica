@@ -1,11 +1,16 @@
 package org.turing.addressbook;
 
+import org.turing.addressbook.persistence.FilePersonaRepository;
+import org.turing.addressbook.persistence.PersistenceException;
+import org.turing.addressbook.service.IPersonaService;
+import org.turing.addressbook.service.PersonaService;
 import org.turing.addressbook.ui.MainFrame;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import java.io.File;
 
 /**
  * Punto di ingresso e "composition root" dell'applicazione: è l'unico posto
@@ -28,12 +33,38 @@ public final class App {
 
     private static void start() {
         setUpLookAndFeel();
+        useItalianDialogButtons();
 
-        // Iterazioni successive: qui si creano repository e service,
-        // si caricano i dati e si passa il service alla MainFrame.
-        MainFrame frame = new MainFrame();
+        File dataFile = AppPaths.dataFile().toFile();
+        FilePersonaRepository repository = new FilePersonaRepository(dataFile);
+        IPersonaService service = new PersonaService(repository);
+        try {
+            service.load(); // caricamento invisibile all'utente; file assente = rubrica vuota
+        } catch (PersistenceException e) {
+            // Non si apre la finestra: il primo salvataggio sovrascriverebbe i dati illeggibili.
+            JOptionPane.showMessageDialog(null,
+                    e.getMessage() + "\n\nFile: " + dataFile.getAbsolutePath()
+                            + "\nLa rubrica non è stata aperta per non sovrascrivere i dati.",
+                    MainFrame.TITLE, JOptionPane.ERROR_MESSAGE);
+            System.exit(1);
+            return;
+        }
+
+        MainFrame frame = new MainFrame(service);
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
+
+        int ignored = repository.getIgnoredLineCount();
+        if (ignored > 0) {
+            JOptionPane.showMessageDialog(frame, ignoredLinesMessage(ignored, dataFile.getName()),
+                    MainFrame.TITLE, JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    static String ignoredLinesMessage(int count, String fileName) {
+        return count == 1
+                ? "1 riga non valida di " + fileName + " è stata ignorata."
+                : count + " righe non valide di " + fileName + " sono state ignorate.";
     }
 
     private static void setUpLookAndFeel() {
@@ -42,6 +73,14 @@ public final class App {
         } catch (ReflectiveOperationException | UnsupportedLookAndFeelException e) {
             // Il look and feel di default di Swing va benissimo: si prosegue.
         }
+    }
+
+    /** "Sì/No/Annulla" anche se il sistema operativo è in un'altra lingua. */
+    private static void useItalianDialogButtons() {
+        UIManager.put("OptionPane.yesButtonText", "Sì");
+        UIManager.put("OptionPane.noButtonText", "No");
+        UIManager.put("OptionPane.cancelButtonText", "Annulla");
+        UIManager.put("OptionPane.okButtonText", "OK");
     }
 
     private static void showUnexpectedError(Throwable error) {

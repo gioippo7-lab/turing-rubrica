@@ -1,65 +1,99 @@
 package org.turing.addressbook.ui;
 
-import javax.swing.BorderFactory;
+import lombok.NonNull;
+import org.turing.addressbook.model.Persona;
+import org.turing.addressbook.service.IPersonaService;
+
 import javax.swing.JButton;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
 import javax.swing.WindowConstants;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.Font;
+import java.util.Optional;
 
 /**
- * Finestra principale - versione "Hello World".
- * <p>
- * Ha già la struttura richiesta dalla traccia: contenuto al centro e i tre
- * bottoni Nuovo / Modifica / Elimina in basso. Nelle iterazioni successive
- * l'etichetta centrale viene sostituita da una {@code JTable} dentro uno
- * {@code JScrollPane} e i bottoni delegano al presenter.
+ * Finestra principale: la tabella delle persone (Nome, Cognome, Telefono) al centro e i
+ * bottoni Nuovo / Modifica / Elimina in basso. È una "vista umile": i bottoni delegano a
+ * {@link MainPresenter}, qui ci sono solo componenti Swing e dialoghi.
  */
-public final class MainFrame extends JFrame {
+public final class MainFrame extends JFrame implements IMainView {
 
     public static final String TITLE = "Rubrica";
-    static final String GREETING_MESSAGE = "Hello World! La rubrica parte da qui.";
-    static final String NOT_IMPLEMENTED_MESSAGE = "Funzionalità non ancora implementata.";
 
-    private final JButton newButton = new JButton("Nuovo");
-    private final JButton editButton = new JButton("Modifica");
-    private final JButton deleteButton = new JButton("Elimina");
+    private final JTable table;
+    private final transient MainPresenter presenter;
 
-    public MainFrame() {
+    public MainFrame(@NonNull IPersonaService service) {
         super(TITLE);
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        setLayout(new BorderLayout());
+        presenter = new MainPresenter(service, this);
 
-        JLabel greeting = new JLabel(GREETING_MESSAGE, SwingConstants.CENTER);
-        greeting.setName("greetingLabel");
-        greeting.setFont(greeting.getFont().deriveFont(Font.BOLD, 18f));
-        greeting.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
-        add(greeting, BorderLayout.CENTER);
+        table = new JTable(new PersonaTableModel(service));
+        table.setName("personaTable");
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setFillsViewportHeight(true);
+        table.getTableHeader().setReorderingAllowed(false);
 
+        add(new JScrollPane(table), BorderLayout.CENTER);
         add(createButtonPanel(), BorderLayout.SOUTH);
 
         setMinimumSize(new Dimension(520, 360));
         pack();
     }
 
+    @Override
+    public int getSelectedIndex() {
+        int viewRow = table.getSelectedRow();
+        // Conversione vista -> modello: resta corretta anche se un giorno la tabella verrà ordinata.
+        return viewRow < 0 ? -1 : table.convertRowIndexToModel(viewRow);
+    }
+
+    @Override
+    public Optional<Persona> openEditor(Persona initial) {
+        PersonaEditorDialog editor = new PersonaEditorDialog(this, initial);
+        editor.setVisible(true); // modale: ritorna quando l'utente chiude l'editor
+        return editor.getResult();
+    }
+
+    @Override
+    public void showWarning(String message) {
+        JOptionPane.showMessageDialog(this, message, TITLE, JOptionPane.WARNING_MESSAGE);
+    }
+
+    @Override
+    public void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, TITLE, JOptionPane.ERROR_MESSAGE);
+    }
+
+    @Override
+    public boolean confirm(String message) {
+        return JOptionPane.showConfirmDialog(this, message, TITLE, JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION;
+    }
+
     private JPanel createButtonPanel() {
+        JButton newButton = new JButton("Nuovo");
+        JButton editButton = new JButton("Modifica");
+        JButton deleteButton = new JButton("Elimina");
         // Nomi univoci: servono ai test automatici per trovare i componenti.
         newButton.setName("newButton");
         editButton.setName("editButton");
         deleteButton.setName("deleteButton");
 
+        newButton.addActionListener(e -> presenter.create());
+        editButton.addActionListener(e -> presenter.edit());
+        deleteButton.addActionListener(e -> presenter.delete());
+
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 10));
-        for (JButton button : new JButton[] {newButton, editButton, deleteButton}) {
-            button.addActionListener(e -> JOptionPane.showMessageDialog(
-                    this, NOT_IMPLEMENTED_MESSAGE, TITLE, JOptionPane.INFORMATION_MESSAGE));
-            panel.add(button);
-        }
+        panel.add(newButton);
+        panel.add(editButton);
+        panel.add(deleteButton);
         return panel;
     }
 }
