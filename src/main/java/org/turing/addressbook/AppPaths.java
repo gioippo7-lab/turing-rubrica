@@ -18,6 +18,7 @@ public final class AppPaths {
     public static final String DIRECTORY_PROPERTY = "rubrica.dir";
     public static final String DATA_FILE_NAME = "informazioni.txt";
     public static final String DATA_FOLDER_NAME = "informazioni";
+    public static final String USERS_FILE_NAME = "utenti.txt";
 
     public static Path applicationDirectory() {
         return resolveApplicationDirectory(System.getProperty(DIRECTORY_PROPERTY), codeLocation(),
@@ -32,6 +33,11 @@ public final class AppPaths {
     /** Cartella con un file per persona dell'estensione 1 (usata da {@code FolderPersonaRepository}). */
     public static Path dataFolder() {
         return applicationDirectory().resolve(DATA_FOLDER_NAME);
+    }
+
+    /** Utenti che possono accedere, dell'estensione 2 (usato da {@code FileUtenteRepository}). */
+    public static Path usersFile() {
+        return applicationDirectory().resolve(USERS_FILE_NAME);
     }
 
     /**

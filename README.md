@@ -2,9 +2,12 @@
 
 Progetto di Rubrica per iter di Turing.
 
-Rubrica telefonica in Java 21 + Swing. Le persone sono salvate nella cartella `informazioni`,
-un file per persona (estensione 1 della traccia). Le altre estensioni facoltative (login, toolbar,
-MySQL via JDBC) non sono implementate.
+Rubrica telefonica in Java 21 + Swing, con due estensioni facoltative della traccia:
+
+- **estensione 1:** le persone sono salvate nella cartella `informazioni`, un file per persona;
+- **estensione 2:** all'avvio si entra con utente e password (finestra di login).
+
+Le altre estensioni (toolbar, MySQL via JDBC) non sono implementate.
 
 ## Requisiti
 
@@ -19,6 +22,7 @@ MySQL via JDBC) non sono implementate.
 |---|---|---|
 | [Lombok](https://projectlombok.org) 1.18.48 | getter, setter, costruttori, `equals`/`hashCode`/`toString` generati a compilazione | no (`provided`) |
 | [Hibernate Validator](https://hibernate.org/validator/) 9.2 (Jakarta Validation 3.1) | regole di validità di `Persona` tramite annotazioni (`@NotBlank`, `@Pattern`, `@Min`, `@Max`) | sì |
+| [bcrypt](https://github.com/patrickfav/bcrypt) 0.10.2 (`at.favre.lib`) | hash delle password del login con l'algoritmo bcrypt | sì |
 | JUnit 6 | test | no |
 
 ## Comandi
@@ -35,6 +39,10 @@ I test della GUI vengono saltati automaticamente se non c'è un display
 
 ## Uso
 
+- All'avvio compare solo la finestra di **login** (campi Utente e Password, bottone **LOGIN**).
+  Al primo avvio l'utente è **`admin`** con password **`admin`**.
+- Con dati errati compare `Login errato`, la password viene cancellata e si può riprovare; la
+  finestra principale non si apre. Chiudendo la finestra di login l'applicazione termina.
 - La finestra principale mostra una riga per persona con Nome, Cognome e Telefono.
 - **Nuovo** apre l'editor con i campi vuoti; **Salva** aggiunge la persona, **Annulla** chiude senza salvare.
 - **Modifica** apre l'editor con i dati della persona selezionata; lo stesso fa il doppio click
@@ -50,16 +58,19 @@ I test della GUI vengono saltati automaticamente se non c'è un display
 ```
 src/main/java/org/turing/addressbook/
 ├── App.java          composition root: crea e collega gli strati, carica i dati, avvia la GUI sull'EDT
-├── AppPaths.java     posizione della cartella informazioni (accanto a Rubrica.jar)
+├── AppPaths.java     posizione della cartella informazioni e di utenti.txt (accanto a Rubrica.jar)
 ├── constraints/      PersonaConstraints: limiti e messaggi dei vincoli
-├── model/            Persona con le annotazioni Jakarta Validation
+├── model/            Persona con le annotazioni Jakarta Validation; Utente (username + hash)
 ├── validation/       PersonaValidator: verifica i vincoli con Hibernate Validator
 ├── persistence/      IPersonaRepository; FolderPersonaRepository (cartella, usato dall'app),
 │                     FilePersonaRepository (file unico informazioni.txt, alternativa);
-│                     PersonaFormat (formato della riga), TextFiles (lettura/scrittura sicura)
-├── service/          IPersonaService + PersonaService: lista persone, salvataggio, notifiche
+│                     PersonaFormat (formato della riga), TextFiles (lettura/scrittura sicura);
+│                     IUtenteRepository + FileUtenteRepository (utenti.txt)
+├── service/          IPersonaService + PersonaService: lista persone, salvataggio, notifiche;
+│                     IAuthService + AuthService (login), PasswordHasher (hash bcrypt)
 └── ui/               IMainView + MainFrame (finestra principale), MainPresenter (logica dei bottoni),
-                      PersonaTableModel (tabella), PersonaEditorDialog + PersonaForm (editor)
+                      PersonaTableModel (tabella), PersonaEditorDialog + PersonaForm (editor),
+                      ILoginView + LoginDialog (finestra di login), LoginPresenter (logica di LOGIN)
 ```
 
 ## Convenzioni
@@ -95,6 +106,27 @@ Steve;Jobs;via Cupertino 13;0612344;56
 - Un eventuale `informazioni.txt` della versione base non viene letto né importato. Per tornare al
   file unico basta cambiare in `App` la riga che crea il repository (`FilePersonaRepository`).
 
+### Utenti (`utenti.txt`)
+
+Accanto alla cartella `informazioni` c'è `utenti.txt`, una riga per utente:
+
+```
+admin;$2b$12$<sale e hash, 53 caratteri>
+```
+
+- La password non è mai salvata in chiaro: c'è solo il suo hash **bcrypt** (versione `2b`,
+  costo 12, sale casuale), nel formato standard leggibile anche da altri strumenti.
+- bcrypt considera al massimo 72 byte di password (in UTF-8): una password più lunga viene
+  rifiutata, non accorciata.
+- Se `utenti.txt` non esiste (o è vuoto) viene creato con l'utente `admin` / `admin`.
+- Non c'è una gestione degli utenti: per ripristinare `admin` / `admin` basta cancellare `utenti.txt`.
+- Se il file contiene una riga non valida compare un errore e la rubrica non si apre: il file
+  non viene mai sovrascritto, così un `utenti.txt` rovinato non ridiventa `admin` / `admin`.
+- La verifica della password dura circa un quarto di secondo (è voluto: rende lenti i tentativi a
+  forza bruta); intanto il cursore mostra l'attesa.
+- Un `utenti.txt` creato da una versione precedente (hash `pbkdf2_sha256$...`) non è più valido:
+  va cancellato, e al prossimo avvio viene ricreato `admin` / `admin` con bcrypt.
+
 ## Consegna
 
 1. `mvn clean package` → `target/Rubrica.jar` (contiene già Hibernate Validator; basta una JVM).
@@ -108,6 +140,10 @@ Checklist manuale con il doppio click su `Rubrica.jar` (non dall'IDE):
 
 | # | Prova | Atteso |
 |---|---|---|
+| E2 | primo avvio | si apre solo la finestra di login; `utenti.txt` creato con `admin` e l'hash (non la password) |
+| E2 | login con password sbagliata | `Login errato`, password cancellata, la finestra principale non si apre |
+| E2 | chiudo la finestra di login | l'applicazione termina |
+| E2 | login con `admin` / `admin` | si apre la finestra principale |
 | — | primo avvio senza la cartella `informazioni` | rubrica vuota, nessun errore |
 | — | Modifica / Elimina senza selezione | `Per modificare è necessario prima selezionare una persona.` / `Per eliminare è necessario prima selezionare una persona.` |
 | 1 | Nuovo → compilo → Salva | la persona compare in tabella (Nome, Cognome, Telefono) |

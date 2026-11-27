@@ -1,9 +1,14 @@
 package org.turing.addressbook;
 
+import org.turing.addressbook.persistence.FileUtenteRepository;
 import org.turing.addressbook.persistence.FolderPersonaRepository;
 import org.turing.addressbook.persistence.PersistenceException;
+import org.turing.addressbook.service.AuthService;
+import org.turing.addressbook.service.IAuthService;
 import org.turing.addressbook.service.IPersonaService;
+import org.turing.addressbook.service.PasswordHasher;
 import org.turing.addressbook.service.PersonaService;
+import org.turing.addressbook.ui.LoginDialog;
 import org.turing.addressbook.ui.MainFrame;
 
 import javax.swing.JOptionPane;
@@ -35,6 +40,23 @@ public final class App {
         setUpLookAndFeel();
         useItalianDialogButtons();
 
+        // Estensione 2: la finestra di login è l'unica mostrata all'avvio.
+        File usersFile = AppPaths.usersFile().toFile();
+        IAuthService auth = new AuthService(new FileUtenteRepository(usersFile), new PasswordHasher());
+        try {
+            auth.ensureDefaultUser(); // primo avvio: crea admin / admin
+        } catch (PersistenceException e) {
+            exitWithError(e.getMessage() + "\n\nFile: " + usersFile.getAbsolutePath()
+                    + "\nLa rubrica non è stata aperta.");
+            return;
+        }
+        LoginDialog login = new LoginDialog(auth);
+        login.setVisible(true); // modale: ritorna quando il login riesce o la finestra viene chiusa
+        if (login.getAuthenticatedUser().isEmpty()) {
+            System.exit(0); // chiusa senza login: la finestra principale non si apre
+            return;
+        }
+
         // Estensione 1: un file per persona nella cartella "informazioni". Per tornare al file
         // unico informazioni.txt basta: new FilePersonaRepository(AppPaths.dataFile().toFile()).
         File dataFolder = AppPaths.dataFolder().toFile();
@@ -44,11 +66,8 @@ public final class App {
             service.load(); // caricamento invisibile all'utente; cartella assente = rubrica vuota
         } catch (PersistenceException e) {
             // Non si apre la finestra: il primo salvataggio sovrascriverebbe i dati illeggibili.
-            JOptionPane.showMessageDialog(null,
-                    e.getMessage() + "\n\nCartella: " + dataFolder.getAbsolutePath()
-                            + "\nLa rubrica non è stata aperta per non sovrascrivere i dati.",
-                    MainFrame.TITLE, JOptionPane.ERROR_MESSAGE);
-            System.exit(1);
+            exitWithError(e.getMessage() + "\n\nCartella: " + dataFolder.getAbsolutePath()
+                    + "\nLa rubrica non è stata aperta per non sovrascrivere i dati.");
             return;
         }
 
@@ -67,6 +86,11 @@ public final class App {
         return count == 1
                 ? "1 file non valido nella cartella " + folderName + " è stato ignorato."
                 : count + " file non validi nella cartella " + folderName + " sono stati ignorati.";
+    }
+
+    private static void exitWithError(String message) {
+        JOptionPane.showMessageDialog(null, message, MainFrame.TITLE, JOptionPane.ERROR_MESSAGE);
+        System.exit(1);
     }
 
     private static void setUpLookAndFeel() {

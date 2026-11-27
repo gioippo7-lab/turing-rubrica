@@ -50,6 +50,7 @@ class AppPathsTest {
             assertEquals(directory, AppPaths.applicationDirectory());
             assertEquals(directory.resolve("informazioni.txt"), AppPaths.dataFile());
             assertEquals(directory.resolve("informazioni"), AppPaths.dataFolder());
+            assertEquals(directory.resolve("utenti.txt"), AppPaths.usersFile());
         } finally {
             if (previous == null) {
                 System.clearProperty(AppPaths.DIRECTORY_PROPERTY);
