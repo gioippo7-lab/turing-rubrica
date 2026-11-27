@@ -24,13 +24,20 @@ I test della GUI vengono saltati automaticamente se non c'è un display
 ## Struttura
 
 ```
-src/main/java/org/turing/rubrica/
+src/main/java/org/turing/addressbook/
 ├── App.java          composition root: crea e collega gli strati, avvia la GUI sull'EDT
 ├── model/            Persona (e Utente): dati e regole di validità
 ├── persistence/      PersonaRepository + implementazioni (file, cartella, JDBC)
-├── service/          RubricaService: lista persone, salvataggio, notifiche
-└── ui/               MainFrame, EditorPersonaDialog, PersonaTableModel, presenter
+├── service/          AddressBookService: lista persone, salvataggio, notifiche
+└── ui/               MainFrame, PersonaEditorDialog, PersonaTableModel, presenter
 ```
+
+## Convenzioni
+
+- Identificatori del codice (package, classi, metodi, variabili, test) in inglese.
+- Eccezione: `Persona` (`nome`, `cognome`, `indirizzo`, `telefono`, `eta`) e `Utente`
+  mantengono i nomi richiesti dalla traccia.
+- Testi dell'interfaccia e messaggi all'utente in italiano.
 
 ## Dati
 

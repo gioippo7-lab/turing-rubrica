@@ -4,4 +4,4 @@
  * file unico {@code informazioni.txt} (Scanner + PrintStream + File),
  * cartella con un file per persona, database MySQL via JDBC.
  */
-package org.turing.rubrica.persistence;
+package org.turing.addressbook.persistence;

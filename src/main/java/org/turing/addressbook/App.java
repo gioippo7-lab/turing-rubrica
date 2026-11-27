@@ -1,6 +1,6 @@
-package org.turing.rubrica;
+package org.turing.addressbook;
 
-import org.turing.rubrica.ui.MainFrame;
+import org.turing.addressbook.ui.MainFrame;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
@@ -20,26 +20,23 @@ public final class App {
     public static void main(String[] args) {
         // Con il doppio click su Rubrica.jar non c'è una console: gli errori
         // imprevisti vanno mostrati all'utente, altrimenti sparirebbero nel nulla.
-        Thread.setDefaultUncaughtExceptionHandler((thread, errore) -> mostraErroreImprevisto(errore));
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> showUnexpectedError(error));
 
         // Tutto il codice Swing gira sull'Event Dispatch Thread (EDT).
-        SwingUtilities.invokeLater(App::avvia);
+        SwingUtilities.invokeLater(App::start);
     }
 
-    private static void avvia() {
-        impostaLookAndFeel();
+    private static void start() {
+        setUpLookAndFeel();
 
-        // Iterazioni successive: qui si collegano gli strati, ad esempio
-        //   FilePersonaRepository repository = new FilePersonaRepository(AppPaths.fileDati().toFile());
-        //   RubricaService service = new RubricaService(repository);
-        //   service.carica();
-        //   MainFrame frame = new MainFrame(service);
+        // Iterazioni successive: qui si creano repository e service,
+        // si caricano i dati e si passa il service alla MainFrame.
         MainFrame frame = new MainFrame();
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
     }
 
-    private static void impostaLookAndFeel() {
+    private static void setUpLookAndFeel() {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (ReflectiveOperationException | UnsupportedLookAndFeelException e) {
@@ -47,12 +44,12 @@ public final class App {
         }
     }
 
-    private static void mostraErroreImprevisto(Throwable errore) {
-        errore.printStackTrace();
+    private static void showUnexpectedError(Throwable error) {
+        error.printStackTrace();
         SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
                 null,
-                "Si è verificato un errore imprevisto:\n" + errore,
-                MainFrame.TITOLO,
+                "Si è verificato un errore imprevisto:\n" + error,
+                MainFrame.TITLE,
                 JOptionPane.ERROR_MESSAGE));
     }
 }
