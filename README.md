@@ -9,6 +9,16 @@ Rubrica telefonica in Java 21 + Swing, con persistenza su file `informazioni.txt
 
 - JDK 21 (`java -version` e `javac -version` devono riportare 21)
 - Maven 3.9 o successivo (`mvn -v`)
+- IDE: plugin Lombok attivo (in IntelliJ IDEA è incluso; con Eclipse va installato da
+  [projectlombok.org](https://projectlombok.org/setup/eclipse)). Da Maven non serve nulla.
+
+## Librerie
+
+| Libreria | Uso | Nel jar? |
+|---|---|---|
+| [Lombok](https://projectlombok.org) 1.18.48 | getter, setter, costruttori, `equals`/`hashCode`/`toString` generati a compilazione | no (`provided`) |
+| [Hibernate Validator](https://hibernate.org/validator/) 9.2 (Jakarta Validation 3.1) | regole di validità di `Persona` tramite annotazioni (`@NotBlank`, `@Pattern`, `@Min`, `@Max`) | sì |
+| JUnit 6 | test | no |
 
 ## Comandi
 
@@ -26,7 +36,9 @@ I test della GUI vengono saltati automaticamente se non c'è un display
 ```
 src/main/java/org/turing/addressbook/
 ├── App.java          composition root: crea e collega gli strati, avvia la GUI sull'EDT
-├── model/            Persona (e Utente): dati e regole di validità
+├── constraints/      PersonaConstraints: limiti e messaggi dei vincoli
+├── model/            Persona (e Utente) con le annotazioni Jakarta Validation
+├── validation/       PersonaValidator: verifica i vincoli con Hibernate Validator
 ├── persistence/      PersonaRepository + implementazioni (file, cartella, JDBC)
 ├── service/          AddressBookService: lista persone, salvataggio, notifiche
 └── ui/               MainFrame, PersonaEditorDialog, PersonaTableModel, presenter
