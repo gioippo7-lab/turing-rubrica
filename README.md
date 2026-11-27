@@ -2,8 +2,9 @@
 
 Progetto di Rubrica per iter di Turing.
 
-Rubrica telefonica in Java 21 + Swing, con persistenza su file `informazioni.txt`
-(estensioni facoltative: un file per persona, login, toolbar, MySQL via JDBC).
+Rubrica telefonica in Java 21 + Swing, con persistenza su file `informazioni.txt`.
+Le estensioni facoltative della traccia (un file per persona, login, toolbar, MySQL via JDBC)
+non sono implementate.
 
 ## Requisiti
 
@@ -50,9 +51,9 @@ src/main/java/org/turing/addressbook/
 ├── App.java          composition root: crea e collega gli strati, carica i dati, avvia la GUI sull'EDT
 ├── AppPaths.java     posizione di informazioni.txt (accanto a Rubrica.jar)
 ├── constraints/      PersonaConstraints: limiti e messaggi dei vincoli
-├── model/            Persona (e Utente) con le annotazioni Jakarta Validation
+├── model/            Persona con le annotazioni Jakarta Validation
 ├── validation/       PersonaValidator: verifica i vincoli con Hibernate Validator
-├── persistence/      IPersonaRepository + implementazioni (file, cartella, JDBC)
+├── persistence/      IPersonaRepository, FilePersonaRepository (informazioni.txt), PersonaFormat
 ├── service/          IPersonaService + PersonaService: lista persone, salvataggio, notifiche
 └── ui/               IMainView + MainFrame (finestra principale), MainPresenter (logica dei bottoni),
                       PersonaTableModel (tabella), PersonaEditorDialog + PersonaForm (editor)
@@ -83,3 +84,27 @@ Steve;Jobs;via Cupertino 13;0612344;56
   compare un errore e la rubrica non si apre, per non sovrascrivere i dati al primo salvataggio.
 - Ogni salvataggio riscrive l'intera lista su `informazioni.txt.tmp` e poi sostituisce il file
   originale in un'unica operazione: un'interruzione non lascia un file a metà.
+
+## Consegna
+
+1. `mvn clean package` → `target/Rubrica.jar` (contiene già Hibernate Validator; basta una JVM).
+2. Copiare `Rubrica.jar` in una cartella qualsiasi: `informazioni.txt` verrà creato lì accanto.
+3. Sul computer di destinazione serve **Java 21 o successivo** (`java -version`). Con una versione
+   precedente il jar non parte (`UnsupportedClassVersionError`).
+4. Se il doppio click non apre nulla, il file `.jar` non è associato a Java: avviare con
+   `java -jar Rubrica.jar` oppure riassociare i `.jar` a `javaw.exe`.
+
+Checklist manuale con il doppio click su `Rubrica.jar` (non dall'IDE):
+
+| # | Prova | Atteso |
+|---|---|---|
+| — | primo avvio senza `informazioni.txt` | rubrica vuota, nessun errore |
+| — | Modifica / Elimina senza selezione | `Per modificare è necessario prima selezionare una persona.` / `Per eliminare è necessario prima selezionare una persona.` |
+| 1 | Nuovo → compilo → Salva | la persona compare in tabella (Nome, Cognome, Telefono) |
+| 2 | seleziono → Modifica | l'editor mostra tutti i dati della persona |
+| 3 | 3 persone, elimino quella in mezzo, modifico l'ultima | conferma `Eliminare la persona NOME COGNOME?`; No non elimina, Sì sì; la modifica va sulla persona giusta |
+| — | Annulla nell'editor | nessuna modifica |
+| — | età non numerica → Salva | messaggio di errore, l'editor resta aperto |
+| 4 | chiudo e riapro | i dati sono ancora tutti lì |
+| 5 | apro `informazioni.txt` | una riga per persona, `nome;cognome;indirizzo;telefono;eta` |
+| 6 | stessa prova su un altro computer con Java ≥ 21 | tutto come sopra |
