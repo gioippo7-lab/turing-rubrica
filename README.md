@@ -59,3 +59,10 @@ Il file `informazioni.txt` viene creato nella cartella in cui si trova `Rubrica.
 ```
 Steve;Jobs;via Cupertino 13;0612344;56
 ```
+
+- Il file è in UTF-8 (un eventuale BOM iniziale viene ignorato); le righe vuote sono saltate.
+- Le righe malformate (numero di campi diverso da 5 o età non numerica) vengono scartate e contate.
+- Se il file non esiste la rubrica parte vuota; se esiste ma non si può leggere (es. non è UTF-8)
+  si ottiene un errore invece di un caricamento parziale.
+- Ogni salvataggio riscrive l'intera lista su `informazioni.txt.tmp` e poi sostituisce il file
+  originale in un'unica operazione: un'interruzione non lascia un file a metà.
