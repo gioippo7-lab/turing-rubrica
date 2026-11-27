@@ -1,36 +1,37 @@
+# Build Maven
 target/
+dependency-reduced-pom.xml
 !.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-.kotlin
 
-### IntelliJ IDEA ###
-/.idea
+# IntelliJ IDEA
+.idea/
 *.iws
 *.iml
 *.ipr
 
-### Eclipse ###
+# Eclipse
 .apt_generated
 .classpath
 .factorypath
 .project
-.settings
+.settings/
 .springBeans
 .sts4-cache
+bin/
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### VS Code ###
+# VS Code
 .vscode/
 
-### Mac OS ###
+# Sistema operativo
 .DS_Store
+Thumbs.db
+
+# Dati di runtime della rubrica (non versionare i contatti reali)
+informazioni.txt
+informazioni.txt.tmp
+informazioni.txt.bak
+informazioni/
+utenti.txt
+
+# Credenziali reali del database (il modello con segnaposto sta in src/dist/)
+/credenziali_database.properties
