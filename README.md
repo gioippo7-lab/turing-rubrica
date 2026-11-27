@@ -39,14 +39,15 @@ src/main/java/org/turing/addressbook/
 ├── constraints/      PersonaConstraints: limiti e messaggi dei vincoli
 ├── model/            Persona (e Utente) con le annotazioni Jakarta Validation
 ├── validation/       PersonaValidator: verifica i vincoli con Hibernate Validator
-├── persistence/      PersonaRepository + implementazioni (file, cartella, JDBC)
-├── service/          AddressBookService: lista persone, salvataggio, notifiche
+├── persistence/      IPersonaRepository + implementazioni (file, cartella, JDBC)
+├── service/          IPersonaService + PersonaService: lista persone, salvataggio, notifiche
 └── ui/               MainFrame, PersonaEditorDialog, PersonaTableModel, presenter
 ```
 
 ## Convenzioni
 
 - Identificatori del codice (package, classi, metodi, variabili, test) in inglese.
+- Le interfacce hanno il prefisso `I` (`IPersonaRepository`, `IPersonaService`).
 - Eccezione: `Persona` (`nome`, `cognome`, `indirizzo`, `telefono`, `eta`) e `Utente`
   mantengono i nomi richiesti dalla traccia.
 - Testi dell'interfaccia e messaggi all'utente in italiano.

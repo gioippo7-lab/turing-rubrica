@@ -8,7 +8,7 @@ import java.util.List;
  * Contratto dello strato di persistenza (pattern Repository): il resto dell'applicazione
  * non sa dove e come vengono salvate le persone.
  */
-public interface PersonaRepository {
+public interface IPersonaRepository {
 
     /**
      * Legge tutte le persone salvate, nell'ordine in cui sono state salvate.

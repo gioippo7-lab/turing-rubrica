@@ -79,7 +79,7 @@ class FilePersonaRepositoryTest {
 
     @Test
     void skipsByteOrderMark() throws IOException {
-        Files.writeString(dataFile, "﻿Steve;Jobs;via Cupertino 13;0612344;56\n", StandardCharsets.UTF_8);
+        Files.writeString(dataFile, "\uFEFFSteve;Jobs;via Cupertino 13;0612344;56\n", StandardCharsets.UTF_8);
 
         assertEquals(List.of(STEVE), repository.loadAll());
         assertEquals(0, repository.getIgnoredLineCount());
@@ -235,7 +235,7 @@ class FilePersonaRepositoryTest {
 
     @Test
     void isAPersonaRepository() {
-        PersonaRepository contract = repository;
+        IPersonaRepository contract = repository;
         contract.saveAll(List.of(STEVE));
         assertEquals(List.of(STEVE), contract.loadAll());
     }

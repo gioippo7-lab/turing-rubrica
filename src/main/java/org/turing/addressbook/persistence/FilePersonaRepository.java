@@ -21,9 +21,9 @@ import java.util.Scanner;
  * con {@link Scanner}, {@link PrintStream} e {@link File} come richiesto dalla traccia.
  */
 @RequiredArgsConstructor
-public final class FilePersonaRepository implements PersonaRepository {
+public final class FilePersonaRepository implements IPersonaRepository {
 
-    private static final char BYTE_ORDER_MARK = '﻿';
+    private static final char BYTE_ORDER_MARK = '\uFEFF';
 
     @NonNull
     private final File file;
