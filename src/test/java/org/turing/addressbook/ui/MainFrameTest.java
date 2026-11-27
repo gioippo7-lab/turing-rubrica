@@ -7,23 +7,32 @@ import org.turing.addressbook.service.IPersonaService;
 import org.turing.addressbook.service.PersonaService;
 import org.turing.addressbook.testing.InMemoryPersonaRepository;
 
+import javax.swing.JDialog;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.GraphicsEnvironment;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.Window;
+import java.awt.event.InputEvent;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
  * Smoke test della finestra principale (costruita ma non mostrata). I bottoni non vengono
- * premuti perché aprirebbero finestre modali: la loro logica è in MainPresenterTest.
+ * premuti: la loro logica è in MainPresenterTest. Il doppio click sulla tabella invece si
+ * simula con eventi del mouse, perché è codice della vista.
  * Su una macchina senza display viene saltato invece di fallire.
  */
 class MainFrameTest {
@@ -62,6 +71,61 @@ class MainFrameTest {
                     return found;
                 }
             }
+        }
+        return null;
+    }
+
+    private interface FrameCheck {
+        void accept(MainFrame frame, JTable table) throws Exception;
+    }
+
+    /**
+     * Per i test del mouse: il click può aprire un dialogo modale, che bloccherebbe l'EDT dentro
+     * invokeAndWait. Per questo il controllo gira sul thread del test, la finestra si crea sull'EDT
+     * e alla fine si chiudono tutti i dialoghi rimasti aperti.
+     */
+    private static void withFrameForMouseTest(IPersonaService service, FrameCheck check) throws Exception {
+        MainFrame[] frame = new MainFrame[1];
+        SwingUtilities.invokeAndWait(() -> frame[0] = new MainFrame(service));
+        try {
+            check.accept(frame[0], find(frame[0].getContentPane(), "personaTable", JTable.class));
+        } finally {
+            SwingUtilities.invokeAndWait(() -> {
+                for (Window window : Window.getWindows()) {
+                    window.dispose();
+                }
+            });
+        }
+    }
+
+    private static Point centerOfRow(JTable table, int row) {
+        Rectangle cell = table.getCellRect(row, 0, true);
+        return new Point(cell.x + cell.width / 2, cell.y + cell.height / 2);
+    }
+
+    /** invokeLater e non invokeAndWait: un dialogo modale aperto dal click non deve bloccare il test. */
+    private static void clickOnTable(JTable table, Point point, int clickCount) {
+        SwingUtilities.invokeLater(() -> {
+            long now = System.currentTimeMillis();
+            table.dispatchEvent(new MouseEvent(table, MouseEvent.MOUSE_PRESSED, now,
+                    InputEvent.BUTTON1_DOWN_MASK, point.x, point.y, clickCount, false, MouseEvent.BUTTON1));
+            table.dispatchEvent(new MouseEvent(table, MouseEvent.MOUSE_RELEASED, now, 0,
+                    point.x, point.y, clickCount, false, MouseEvent.BUTTON1));
+            table.dispatchEvent(new MouseEvent(table, MouseEvent.MOUSE_CLICKED, now, 0,
+                    point.x, point.y, clickCount, false, MouseEvent.BUTTON1));
+        });
+    }
+
+    /** Il primo dialogo visibile del tipo indicato, o null se entro un secondo non compare. */
+    private static <T extends JDialog> T awaitDialog(Class<T> type) throws Exception {
+        for (int attempt = 0; attempt < 20; attempt++) {
+            SwingUtilities.invokeAndWait(() -> { }); // lascia elaborare all'EDT gli eventi in coda
+            for (Window window : Window.getWindows()) {
+                if (type.isInstance(window) && window.isShowing()) {
+                    return type.cast(window);
+                }
+            }
+            Thread.sleep(50);
         }
         return null;
     }
@@ -117,6 +181,44 @@ class MainFrameTest {
 
             table.clearSelection();
             assertEquals(-1, frame.getSelectedIndex());
+        });
+    }
+
+    @Test
+    void doubleClickOnRowOpensEditorWithThatPersona() throws Exception {
+        withFrameForMouseTest(serviceWith(new Persona("A", "Uno", "", "1", 1), new Persona("B", "Due", "", "2", 2)),
+                (frame, table) -> {
+                    clickOnTable(table, centerOfRow(table, 1), 2);
+
+                    PersonaEditorDialog editor = awaitDialog(PersonaEditorDialog.class);
+                    assertNotNull(editor, "il doppio click deve aprire l'editor");
+                    String[] firstName = new String[1];
+                    int[] selected = new int[1];
+                    SwingUtilities.invokeAndWait(() -> {
+                        firstName[0] = editor.getForm().getFirstNameField().getText();
+                        selected[0] = frame.getSelectedIndex();
+                    });
+                    assertEquals("B", firstName[0], "l'editor deve mostrare la persona della riga cliccata");
+                    assertEquals(1, selected[0], "la riga cliccata deve risultare selezionata");
+                });
+    }
+
+    @Test
+    void singleClickDoesNotOpenTheEditor() throws Exception {
+        withFrameForMouseTest(serviceWith(new Persona("A", "Uno", "", "1", 1)), (frame, table) -> {
+            clickOnTable(table, centerOfRow(table, 0), 1);
+            assertNull(awaitDialog(JDialog.class), "un click singolo non deve aprire finestre");
+        });
+    }
+
+    @Test
+    void doubleClickBelowTheRowsDoesNothing() throws Exception {
+        withFrameForMouseTest(serviceWith(new Persona("A", "Uno", "", "1", 1)), (frame, table) -> {
+            Point belowRows = new Point(10, table.getRowHeight() * table.getRowCount() + 10);
+            assertTrue(table.getHeight() > belowRows.y, "la tabella deve riempire la finestra");
+
+            clickOnTable(table, belowRows, 2);
+            assertNull(awaitDialog(JDialog.class), "né editor né avviso di selezione mancante");
         });
     }
 

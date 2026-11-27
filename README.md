@@ -37,7 +37,8 @@ I test della GUI vengono saltati automaticamente se non c'è un display
 
 - La finestra principale mostra una riga per persona con Nome, Cognome e Telefono.
 - **Nuovo** apre l'editor con i campi vuoti; **Salva** aggiunge la persona, **Annulla** chiude senza salvare.
-- **Modifica** apre l'editor con i dati della persona selezionata.
+- **Modifica** apre l'editor con i dati della persona selezionata; lo stesso fa il doppio click
+  su una riga.
 - **Elimina** chiede conferma (`Eliminare la persona NOME COGNOME?`) e con **Sì** rimuove la persona.
 - Senza una riga selezionata, Modifica ed Elimina mostrano un messaggio che chiede di selezionarne una.
 - Nell'editor Invio = Salva ed Esc = Annulla; se i dati non sono validi compaiono gli errori e
