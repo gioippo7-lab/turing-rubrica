@@ -2,12 +2,14 @@
 
 Progetto di Rubrica per iter di Turing.
 
-Rubrica telefonica in Java 21 + Swing, con due estensioni facoltative della traccia:
+Rubrica telefonica in Java 21 + Swing, con tre estensioni facoltative della traccia:
 
 - **estensione 1:** le persone sono salvate nella cartella `informazioni`, un file per persona;
-- **estensione 2:** all'avvio si entra con utente e password (finestra di login).
+- **estensione 2:** all'avvio si entra con utente e password (finestra di login);
+- **estensione 3:** in ogni finestra i bottoni stanno in una toolbar in alto, con icone, al posto
+  della pulsantiera in basso.
 
-Le altre estensioni (toolbar, MySQL via JDBC) non sono implementate.
+L'estensione 5 (MySQL via JDBC) non è implementata.
 
 ## Requisiti
 
@@ -23,6 +25,7 @@ Le altre estensioni (toolbar, MySQL via JDBC) non sono implementate.
 | [Lombok](https://projectlombok.org) 1.18.48 | getter, setter, costruttori, `equals`/`hashCode`/`toString` generati a compilazione | no (`provided`) |
 | [Hibernate Validator](https://hibernate.org/validator/) 9.2 (Jakarta Validation 3.1) | regole di validità di `Persona` tramite annotazioni (`@NotBlank`, `@Pattern`, `@Min`, `@Max`) | sì |
 | [bcrypt](https://github.com/patrickfav/bcrypt) 0.10.2 (`at.favre.lib`) | hash delle password del login con l'algoritmo bcrypt | sì |
+| [Ikonli](https://kordamp.org/ikonli/) 12.4.0 (`ikonli-swing` + `ikonli-materialdesign2-pack`) | icone vettoriali delle toolbar, dal font [Material Design Icons](https://pictogrammers.com/library/mdi/) | sì |
 | JUnit 6 | test | no |
 
 ## Comandi
@@ -39,7 +42,9 @@ I test della GUI vengono saltati automaticamente se non c'è un display
 
 ## Uso
 
-- All'avvio compare solo la finestra di **login** (campi Utente e Password, bottone **LOGIN**).
+- In ogni finestra i bottoni sono nella **toolbar** in alto, con testo e icona (estensione 3).
+- All'avvio compare solo la finestra di **login** (campi Utente e Password, bottone **LOGIN**;
+  Invio = LOGIN).
   Al primo avvio l'utente è **`admin`** con password **`admin`**.
 - Con dati errati compare `Login errato`, la password viene cancellata e si può riprovare; la
   finestra principale non si apre. Chiudendo la finestra di login l'applicazione termina.
@@ -49,6 +54,8 @@ I test della GUI vengono saltati automaticamente se non c'è un display
   su una riga.
 - **Elimina** chiede conferma (`Eliminare la persona NOME COGNOME?`) e con **Sì** rimuove la persona.
 - Senza una riga selezionata, Modifica ed Elimina mostrano un messaggio che chiede di selezionarne una.
+- Scorciatoie della finestra principale: **Ctrl+N** = Nuovo, **Ctrl+E** = Modifica, **Canc** = Elimina
+  (su macOS Cmd al posto di Ctrl); passando il mouse sui bottoni il tooltip le ricorda.
 - Nell'editor Invio = Salva ed Esc = Annulla; se i dati non sono validi compaiono gli errori e
   l'editor resta aperto.
 - Ogni modifica viene salvata subito nella cartella `informazioni`.
@@ -70,7 +77,8 @@ src/main/java/org/turing/addressbook/
 │                     IAuthService + AuthService (login), PasswordHasher (hash bcrypt)
 └── ui/               IMainView + MainFrame (finestra principale), MainPresenter (logica dei bottoni),
                       PersonaTableModel (tabella), PersonaEditorDialog + PersonaForm (editor),
-                      ILoginView + LoginDialog (finestra di login), LoginPresenter (logica di LOGIN)
+                      ILoginView + LoginDialog (finestra di login), LoginPresenter (logica di LOGIN),
+                      Toolbars (comandi come Action con icona, toolbar e scorciatoie)
 ```
 
 ## Convenzioni
@@ -129,7 +137,7 @@ admin;$2b$12$<sale e hash, 53 caratteri>
 
 ## Consegna
 
-1. `mvn clean package` → `target/Rubrica.jar` (contiene già Hibernate Validator; basta una JVM).
+1. `mvn clean package` → `target/Rubrica.jar` (contiene già tutte le librerie: Hibernate Validator, bcrypt, Ikonli; basta una JVM).
 2. Copiare `Rubrica.jar` in una cartella qualsiasi: la cartella `informazioni` verrà creata lì accanto.
 3. Sul computer di destinazione serve **Java 21 o successivo** (`java -version`). Con una versione
    precedente il jar non parte (`UnsupportedClassVersionError`).
@@ -144,6 +152,8 @@ Checklist manuale con il doppio click su `Rubrica.jar` (non dall'IDE):
 | E2 | login con password sbagliata | `Login errato`, password cancellata, la finestra principale non si apre |
 | E2 | chiudo la finestra di login | l'applicazione termina |
 | E2 | login con `admin` / `admin` | si apre la finestra principale |
+| E3 | guardo login, finestra principale ed editor | bottoni con icona nella toolbar in alto, nessun bottone in basso |
+| E3 | Ctrl+N, Ctrl+E senza selezione, Canc su una riga | editor vuoto / avviso di selezione / conferma di eliminazione |
 | — | primo avvio senza la cartella `informazioni` | rubrica vuota, nessun errore |
 | — | Modifica / Elimina senza selezione | `Per modificare è necessario prima selezionare una persona.` / `Per eliminare è necessario prima selezionare una persona.` |
 | 1 | Nuovo → compilo → Salva | la persona compare in tabella (Nome, Cognome, Telefono) |

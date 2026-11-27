@@ -3,6 +3,7 @@ package org.turing.addressbook.ui;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NonNull;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignL;
 import org.turing.addressbook.model.Utente;
 import org.turing.addressbook.service.IAuthService;
 
@@ -17,6 +18,7 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 import javax.swing.WindowConstants;
+import java.awt.BorderLayout;
 import java.awt.Cursor;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -27,7 +29,8 @@ import java.util.Optional;
 
 /**
  * Estensione 2: la finestra di login, l'unica mostrata all'avvio, con i campi Utente e Password
- * e il bottone LOGIN. È modale: {@code setVisible(true)} ritorna quando il login riesce
+ * e il bottone LOGIN, nella toolbar in alto come in tutte le finestre (estensione 3).
+ * È modale: {@code setVisible(true)} ritorna quando il login riesce
  * (e la finestra si chiude) oppure quando l'utente la chiude. Invio = LOGIN, Esc = chiudi.
  */
 public final class LoginDialog extends JDialog implements ILoginView {
@@ -39,7 +42,8 @@ public final class LoginDialog extends JDialog implements ILoginView {
     @Getter(AccessLevel.PACKAGE)
     private final JPasswordField passwordField = new JPasswordField(15);
     @Getter(AccessLevel.PACKAGE)
-    private final JButton loginButton = new JButton("LOGIN");
+    private final JButton loginButton =
+            Toolbars.button("loginButton", Toolbars.action("LOGIN", MaterialDesignL.LOGIN, Toolbars.BLUE, this::login));
 
     private final transient LoginPresenter presenter;
 
@@ -51,14 +55,13 @@ public final class LoginDialog extends JDialog implements ILoginView {
 
         usernameField.setName("usernameField");
         passwordField.setName("passwordField");
-        loginButton.setName("loginButton");
-        loginButton.addActionListener(e -> login());
 
         getRootPane().setDefaultButton(loginButton);
         getRootPane().registerKeyboardAction(e -> dispose(),
                 KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
 
-        add(createForm());
+        add(Toolbars.toolbar("loginToolbar", loginButton), BorderLayout.NORTH);
+        add(createForm(), BorderLayout.CENTER);
         pack();
         setResizable(false);
         setLocationRelativeTo(null);
@@ -125,11 +128,6 @@ public final class LoginDialog extends JDialog implements ILoginView {
         form.add(usernameField, c);
         c.gridy = 1;
         form.add(passwordField, c);
-
-        c.gridy = 2;
-        c.fill = GridBagConstraints.NONE;
-        c.anchor = GridBagConstraints.LINE_END;
-        form.add(loginButton, c);
         return form;
     }
 }

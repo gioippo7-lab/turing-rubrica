@@ -21,6 +21,7 @@
         <lombok.version>1.18.48</lombok.version>
         <hibernate-validator.version>9.2.0.Final</hibernate-validator.version>
         <bcrypt.version>0.10.2</bcrypt.version>
+        <ikonli.version>12.4.0</ikonli.version>
         <junit.version>6.1.3</junit.version>
     </properties>
 
@@ -55,6 +56,17 @@
             <groupId>at.favre.lib</groupId>
             <artifactId>bcrypt</artifactId>
             <version>${bcrypt.version}</version>
+        </dependency>
+        <!-- Icone vettoriali delle toolbar (estensione 3): Ikonli per Swing + le icone Material Design -->
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-swing</artifactId>
+            <version>${ikonli.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-materialdesign2-pack</artifactId>
+            <version>${ikonli.version}</version>
         </dependency>
 
         <dependency>
@@ -117,7 +129,8 @@
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <mainClass>${main.class}</mainClass>
                                 </transformer>
-                                <!-- unisce META-INF/services: serve al DriverManager per trovare il driver JDBC -->
+                                <!-- unisce META-INF/services: serve a Ikonli per trovare i pacchetti di icone
+                                     (e al DriverManager per trovare un driver JDBC) -->
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                             </transformers>
                             <filters>

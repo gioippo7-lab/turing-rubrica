@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.turing.addressbook.model.Persona;
 
+import javax.swing.JToolBar;
 import javax.swing.SwingUtilities;
 import java.awt.Dialog;
 import java.awt.GraphicsEnvironment;
@@ -45,6 +46,17 @@ class PersonaEditorDialogTest {
         assertEquals("Annulla", dialog.getCancelButton().getText());
         assertSame(dialog.getSaveButton(), dialog.getRootPane().getDefaultButton(), "Invio = Salva");
         assertEquals("Steve", dialog.getForm().getFirstNameField().getText());
+        onEdt(() -> { dialog.dispose(); return null; });
+    }
+
+    @Test
+    void saveAndCancelAreInAToolbarAtTheTop() throws Exception {
+        PersonaEditorDialog dialog = onEdt(() -> new PersonaEditorDialog(null, STEVE));
+
+        JToolBar toolbar = ToolbarChecks.assertOnlyToolbarButtons(dialog.getContentPane(), "Salva", "Annulla");
+        assertEquals("editorToolbar", toolbar.getName());
+        assertSame(toolbar, dialog.getSaveButton().getParent());
+        assertSame(toolbar, dialog.getCancelButton().getParent());
         onEdt(() -> { dialog.dispose(); return null; });
     }
 

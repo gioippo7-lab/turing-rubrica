@@ -12,6 +12,7 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPasswordField;
+import javax.swing.JToolBar;
 import javax.swing.SwingUtilities;
 import java.awt.Component;
 import java.awt.Container;
@@ -78,6 +79,18 @@ class LoginDialogTest {
             assertEquals("LOGIN", dialog.getLoginButton().getText());
             assertSame(dialog.getLoginButton(), dialog.getRootPane().getDefaultButton(), "Invio = LOGIN");
             assertFalse(dialog.getAuthenticatedUser().isPresent());
+        } finally {
+            onEdt(() -> { dialog.dispose(); return null; });
+        }
+    }
+
+    @Test
+    void loginButtonIsInAToolbarAtTheTop() throws Exception {
+        LoginDialog dialog = onEdt(() -> new LoginDialog(auth));
+        try {
+            JToolBar toolbar = ToolbarChecks.assertOnlyToolbarButtons(dialog.getContentPane(), "LOGIN");
+            assertEquals("loginToolbar", toolbar.getName());
+            assertSame(toolbar, dialog.getLoginButton().getParent());
         } finally {
             onEdt(() -> { dialog.dispose(); return null; });
         }

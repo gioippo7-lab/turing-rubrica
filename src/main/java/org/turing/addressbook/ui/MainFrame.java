@@ -1,31 +1,37 @@
 package org.turing.addressbook.ui;
 
 import lombok.NonNull;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignD;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignP;
 import org.turing.addressbook.model.Persona;
 import org.turing.addressbook.service.IPersonaService;
 
-import javax.swing.JButton;
+import javax.swing.Action;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JToolBar;
+import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Point;
+import java.awt.Toolkit;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.Optional;
 
 /**
- * Finestra principale: la tabella delle persone (Nome, Cognome, Telefono) al centro e i
- * bottoni Nuovo / Modifica / Elimina in basso; il doppio click su una riga equivale a
- * selezionarla e premere Modifica. È una "vista umile": bottoni e doppio click delegano a
- * {@link MainPresenter}, qui ci sono solo componenti Swing e dialoghi.
+ * Finestra principale: la tabella delle persone (Nome, Cognome, Telefono) al centro e, in alto,
+ * la toolbar con Nuovo / Modifica / Elimina (estensione 3, al posto dei bottoni in basso).
+ * Il doppio click su una riga equivale a selezionarla e premere Modifica; scorciatoie:
+ * Ctrl+N = Nuovo, Ctrl+E = Modifica, Canc = Elimina (Cmd al posto di Ctrl su macOS).
+ * È una "vista umile": toolbar, scorciatoie e doppio click delegano a {@link MainPresenter},
+ * qui ci sono solo componenti Swing e dialoghi.
  */
 public final class MainFrame extends JFrame implements IMainView {
 
@@ -53,8 +59,8 @@ public final class MainFrame extends JFrame implements IMainView {
             }
         });
 
+        add(createToolbar(), BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
-        add(createButtonPanel(), BorderLayout.SOUTH);
 
         setMinimumSize(new Dimension(520, 360));
         pack();
@@ -100,23 +106,20 @@ public final class MainFrame extends JFrame implements IMainView {
         presenter.edit();
     }
 
-    private JPanel createButtonPanel() {
-        JButton newButton = new JButton("Nuovo");
-        JButton editButton = new JButton("Modifica");
-        JButton deleteButton = new JButton("Elimina");
+    private JToolBar createToolbar() {
+        Action create = Toolbars.action("Nuovo", MaterialDesignP.PLUS, Toolbars.GREEN, presenter::create);
+        Action edit = Toolbars.action("Modifica", MaterialDesignP.PENCIL, Toolbars.BLUE, presenter::edit);
+        Action delete = Toolbars.action("Elimina", MaterialDesignD.DELETE, Toolbars.RED, presenter::delete);
+
+        int menu = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx(); // Ctrl, Cmd su macOS
+        Toolbars.bindShortcut(getRootPane(), KeyStroke.getKeyStroke(KeyEvent.VK_N, menu), create);
+        Toolbars.bindShortcut(getRootPane(), KeyStroke.getKeyStroke(KeyEvent.VK_E, menu), edit);
+        Toolbars.bindShortcut(getRootPane(), KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0), delete);
+
         // Nomi univoci: servono ai test automatici per trovare i componenti.
-        newButton.setName("newButton");
-        editButton.setName("editButton");
-        deleteButton.setName("deleteButton");
-
-        newButton.addActionListener(e -> presenter.create());
-        editButton.addActionListener(e -> presenter.edit());
-        deleteButton.addActionListener(e -> presenter.delete());
-
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 10));
-        panel.add(newButton);
-        panel.add(editButton);
-        panel.add(deleteButton);
-        return panel;
+        return Toolbars.toolbar("mainToolbar",
+                Toolbars.button("newButton", create),
+                Toolbars.button("editButton", edit),
+                Toolbars.button("deleteButton", delete));
     }
 }

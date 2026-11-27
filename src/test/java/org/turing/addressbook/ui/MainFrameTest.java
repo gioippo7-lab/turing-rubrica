@@ -7,8 +7,14 @@ import org.turing.addressbook.service.IPersonaService;
 import org.turing.addressbook.service.PersonaService;
 import org.turing.addressbook.testing.InMemoryPersonaRepository;
 
+import javax.swing.Action;
+import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
+import javax.swing.JOptionPane;
 import javax.swing.JTable;
+import javax.swing.JToolBar;
+import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import java.awt.Component;
@@ -16,16 +22,20 @@ import java.awt.Container;
 import java.awt.GraphicsEnvironment;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.Toolkit;
 import java.awt.Window;
 import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
@@ -153,6 +163,64 @@ class MainFrameTest {
             assertTrue(names.contains("editButton"), "manca il bottone Modifica");
             assertTrue(names.contains("deleteButton"), "manca il bottone Elimina");
         });
+    }
+
+    @Test
+    void buttonsAreInAToolbarAtTheTopInsteadOfTheBottom() throws Exception {
+        withFrame(serviceWith(), frame -> {
+            JToolBar toolbar = ToolbarChecks.assertOnlyToolbarButtons(frame.getContentPane(),
+                    "Nuovo", "Modifica", "Elimina");
+            assertEquals("mainToolbar", toolbar.getName());
+        });
+    }
+
+    @Test
+    void keyboardShortcutsRunTheSameActionsAsTheButtons() throws Exception {
+        withFrame(serviceWith(), frame -> {
+            int menu = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx(); // Ctrl, Cmd su macOS
+            assertSame(buttonAction(frame, "newButton"), actionFor(frame, KeyStroke.getKeyStroke(KeyEvent.VK_N, menu)));
+            assertSame(buttonAction(frame, "editButton"), actionFor(frame, KeyStroke.getKeyStroke(KeyEvent.VK_E, menu)));
+            assertSame(buttonAction(frame, "deleteButton"), actionFor(frame, KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0)));
+        });
+    }
+
+    @Test
+    void toolbarNewButtonOpensAnEmptyEditor() throws Exception {
+        withFrameForMouseTest(serviceWith(), (frame, table) -> {
+            JButton newButton = find(frame.getContentPane(), "newButton", JButton.class);
+            SwingUtilities.invokeLater(newButton::doClick); // l'editor è modale
+
+            PersonaEditorDialog editor = awaitDialog(PersonaEditorDialog.class);
+            assertNotNull(editor, "Nuovo deve aprire l'editor");
+            String[] firstName = new String[1];
+            SwingUtilities.invokeAndWait(() -> firstName[0] = editor.getForm().getFirstNameField().getText());
+            assertEquals("", firstName[0]);
+        });
+    }
+
+    @Test
+    void toolbarEditButtonWithoutSelectionShowsTheWarning() throws Exception {
+        withFrameForMouseTest(serviceWith(new Persona("A", "Uno", "", "1", 1)), (frame, table) -> {
+            JButton editButton = find(frame.getContentPane(), "editButton", JButton.class);
+            SwingUtilities.invokeLater(editButton::doClick); // l'avviso è modale
+
+            JDialog warning = awaitDialog(JDialog.class);
+            assertNotNull(warning, "manca l'avviso di selezione");
+            JOptionPane pane = assertInstanceOf(JOptionPane.class, warning.getContentPane().getComponent(0));
+            assertEquals(MainPresenter.EDIT_WITHOUT_SELECTION, pane.getMessage());
+        });
+    }
+
+    private static Action buttonAction(MainFrame frame, String name) {
+        Action action = find(frame.getContentPane(), name, JButton.class).getAction();
+        assertNotNull(action, name + " deve usare una Action");
+        return action;
+    }
+
+    private static Action actionFor(MainFrame frame, KeyStroke keyStroke) {
+        Object key = frame.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).get(keyStroke);
+        assertNotNull(key, "scorciatoia non registrata: " + keyStroke);
+        return frame.getRootPane().getActionMap().get(key);
     }
 
     @Test
