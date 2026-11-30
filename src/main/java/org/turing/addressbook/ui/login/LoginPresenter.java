@@ -2,8 +2,8 @@ package org.turing.addressbook.ui.login;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import org.turing.addressbook.common.AppException;
 import org.turing.addressbook.model.auth.Utente;
-import org.turing.addressbook.persistence.PersistenceException;
 import org.turing.addressbook.service.auth.IAuthService;
 
 import java.util.Arrays;
@@ -32,7 +32,7 @@ public final class LoginPresenter {
         char[] password = view.getPassword(); // char[], non String: si può cancellare dalla memoria
         try {
             authenticatedUser = auth.authenticate(view.getUsername().trim(), password).orElse(null);
-        } catch (PersistenceException e) {
+        } catch (AppException e) { // es. utenti.txt illeggibile o database non raggiungibile
             view.showError(e.getMessage());
             return;
         } finally {

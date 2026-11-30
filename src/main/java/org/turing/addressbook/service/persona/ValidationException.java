@@ -1,6 +1,7 @@
 package org.turing.addressbook.service.persona;
 
 import lombok.Getter;
+import org.turing.addressbook.common.AppException;
 
 import java.util.List;
 
@@ -10,7 +11,7 @@ import java.util.List;
  * li unisce uno per riga, pronto da mostrare all'utente.
  */
 @Getter
-public class ValidationException extends RuntimeException {
+public class ValidationException extends AppException {
 
     private final List<String> errors;
 

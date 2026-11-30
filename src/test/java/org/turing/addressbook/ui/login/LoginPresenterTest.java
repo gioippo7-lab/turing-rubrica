@@ -151,6 +151,29 @@ class LoginPresenterTest {
     }
 
     @Test
+    void unexpectedErrorsAreNotTurnedIntoMessagesButThePasswordIsStillWiped() {
+        // Un bug non è un errore previsto: deve arrivare al gestore globale di App.
+        IAuthService buggy = new IAuthService() {
+            @Override
+            public boolean ensureDefaultUser() {
+                return false;
+            }
+
+            @Override
+            public Optional<Utente> authenticate(String username, char[] password) {
+                throw new IllegalStateException("bug");
+            }
+        };
+        LoginPresenter withBug = new LoginPresenter(buggy, view);
+        view.username = "admin";
+        view.password = "admin";
+
+        assertThrows(IllegalStateException.class, withBug::login);
+        assertTrue(view.errors.isEmpty());
+        assertTrue(view.passwordsHandedOut.stream().allMatch(p -> Arrays.equals(p, new char[p.length])));
+    }
+
+    @Test
     void noUserBeforeLoggingIn() {
         assertEquals(Optional.<Utente>empty(), presenter.getAuthenticatedUser());
     }

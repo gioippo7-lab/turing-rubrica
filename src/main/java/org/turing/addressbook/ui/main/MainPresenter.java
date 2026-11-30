@@ -2,10 +2,9 @@ package org.turing.addressbook.ui.main;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import org.turing.addressbook.common.AppException;
 import org.turing.addressbook.model.persona.Persona;
-import org.turing.addressbook.persistence.PersistenceException;
 import org.turing.addressbook.service.persona.IPersonaService;
-import org.turing.addressbook.service.persona.ValidationException;
 
 /**
  * Logica dei bottoni Nuovo / Modifica / Elimina. Non usa Swing: parla con la finestra solo
@@ -50,11 +49,14 @@ public final class MainPresenter {
         }
     }
 
-    /** Gli errori previsti diventano un messaggio all'utente; la rubrica resta com'era. */
+    /**
+     * Gli errori previsti (dati non validi, salvataggio non riuscito) diventano un messaggio
+     * all'utente; la rubrica resta com'era.
+     */
     private void run(Runnable operation) {
         try {
             operation.run();
-        } catch (ValidationException | PersistenceException e) {
+        } catch (AppException e) {
             view.showError(e.getMessage());
         }
     }

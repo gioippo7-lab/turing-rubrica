@@ -3,6 +3,7 @@ package org.turing.addressbook.ui.main;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.turing.addressbook.model.persona.Persona;
+import org.turing.addressbook.persistence.IPersonaRepository;
 import org.turing.addressbook.service.persona.IPersonaService;
 import org.turing.addressbook.service.persona.PersonaService;
 import org.turing.addressbook.testing.InMemoryPersonaRepository;
@@ -259,6 +260,32 @@ class MainPresenterTest {
 
         assertEquals(List.of("Il nome è obbligatorio."), view.errors);
         assertEquals(0, service.size());
+    }
+
+    @Test
+    void unexpectedErrorsAreNotTurnedIntoMessages() {
+        // Un bug non è un errore previsto: deve arrivare al gestore globale di App, non sparire in un messaggio.
+        IPersonaRepository buggy = new IPersonaRepository() {
+            @Override
+            public List<Persona> loadAll() {
+                return List.of();
+            }
+
+            @Override
+            public void saveAll(List<Persona> personas) {
+                throw new IllegalStateException("bug");
+            }
+
+            @Override
+            public String describeLocation() {
+                return "prova";
+            }
+        };
+        MainPresenter withBug = new MainPresenter(new PersonaService(buggy), view);
+        view.editorAnswers.add(Optional.of(STEVE));
+
+        assertThrows(IllegalStateException.class, withBug::create);
+        assertTrue(view.errors.isEmpty());
     }
 
     @Test
