@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
@@ -35,7 +36,7 @@ public final class FolderPersonaRepository implements IPersonaRepository {
 
     /** File {@code PersonaN.txt} scartati perché malformati durante l'ultimo {@link #loadAll()}. */
     @Getter
-    private int ignoredFileCount;
+    private int ignoredEntryCount;
 
     private static String fileName(int number) {
         return "Persona" + number + ".txt";
@@ -44,20 +45,20 @@ public final class FolderPersonaRepository implements IPersonaRepository {
     @Override
     public List<Persona> loadAll() {
         List<Persona> personas = new ArrayList<>();
-        ignoredFileCount = 0;
+        ignoredEntryCount = 0;
         if (!folder.exists()) {
             return personas; // come per il file unico: cartella assente = rubrica vuota
         }
         for (File file : personaFiles().values()) {
             List<String> lines = TextFiles.readLines(file).stream().filter(line -> !line.isBlank()).toList();
             if (lines.size() != 1) {
-                ignoredFileCount++; // vuoto, oppure più persone nello stesso file
+                ignoredEntryCount++; // vuoto, oppure più persone nello stesso file
                 continue;
             }
             try {
                 personas.add(PersonaFormat.parse(lines.get(0)));
             } catch (IllegalArgumentException malformedLine) {
-                ignoredFileCount++;
+                ignoredEntryCount++;
             }
         }
         return personas;
@@ -77,6 +78,21 @@ public final class FolderPersonaRepository implements IPersonaRepository {
         for (File orphan : personaFiles().tailMap(personas.size() + 1).values()) {
             delete(orphan);
         }
+    }
+
+    @Override
+    public String describeLocation() {
+        return "Cartella: " + folder.getAbsolutePath();
+    }
+
+    @Override
+    public Optional<String> getLoadWarning() {
+        if (ignoredEntryCount == 0) {
+            return Optional.empty();
+        }
+        return Optional.of(ignoredEntryCount == 1
+                ? "1 file non valido nella cartella " + folder.getName() + " è stato ignorato."
+                : ignoredEntryCount + " file non validi nella cartella " + folder.getName() + " sono stati ignorati.");
     }
 
     /** I file {@code PersonaN.txt} della cartella, ordinati per N (Persona2 prima di Persona10). */

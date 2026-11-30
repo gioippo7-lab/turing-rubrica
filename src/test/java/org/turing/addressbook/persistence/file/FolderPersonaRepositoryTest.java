@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -61,7 +62,7 @@ class FolderPersonaRepositoryTest {
     @Test
     void missingFolderGivesEmptyListWithoutCreatingIt() {
         assertTrue(repository.loadAll().isEmpty());
-        assertEquals(0, repository.getIgnoredFileCount());
+        assertEquals(0, repository.getIgnoredEntryCount());
         assertFalse(Files.exists(folder));
     }
 
@@ -113,7 +114,7 @@ class FolderPersonaRepositoryTest {
         Files.createDirectory(folder.resolve("Persona4.txt")); // una cartella, non un file
 
         assertEquals(List.of(STEVE), repository.loadAll());
-        assertEquals(0, repository.getIgnoredFileCount());
+        assertEquals(0, repository.getIgnoredEntryCount());
     }
 
     @Test
@@ -122,7 +123,7 @@ class FolderPersonaRepositoryTest {
         write("Persona2.txt", "\n  \nBill;Gates;via Redmond 10;06688989;60");
 
         assertEquals(List.of(STEVE, BILL), repository.loadAll());
-        assertEquals(0, repository.getIgnoredFileCount());
+        assertEquals(0, repository.getIgnoredEntryCount());
     }
 
     @Test
@@ -135,18 +136,41 @@ class FolderPersonaRepositoryTest {
         write("Persona6.txt", "Bill;Gates;via Redmond 10;06688989;60\n");
 
         assertEquals(List.of(STEVE, BILL), repository.loadAll());
-        assertEquals(4, repository.getIgnoredFileCount());
+        assertEquals(4, repository.getIgnoredEntryCount());
     }
 
     @Test
-    void ignoredFileCountIsResetOnEveryLoad() throws IOException {
+    void ignoredEntryCountIsResetOnEveryLoad() throws IOException {
         write("Persona1.txt", "riga sbagliata\n");
         repository.loadAll();
-        assertEquals(1, repository.getIgnoredFileCount());
+        assertEquals(1, repository.getIgnoredEntryCount());
 
         write("Persona1.txt", "Steve;Jobs;via Cupertino 13;0612344;56\n");
         repository.loadAll();
-        assertEquals(0, repository.getIgnoredFileCount());
+        assertEquals(0, repository.getIgnoredEntryCount());
+    }
+
+    @Test
+    void loadWarningSaysHowManyFilesWereIgnored() throws IOException {
+        write("Persona1.txt", "Steve;Jobs;via Cupertino 13;0612344;56\n");
+        repository.loadAll();
+        assertEquals(Optional.empty(), repository.getLoadWarning());
+
+        write("Persona2.txt", "riga sbagliata\n");
+        repository.loadAll();
+        assertEquals(Optional.of("1 file non valido nella cartella informazioni è stato ignorato."),
+                repository.getLoadWarning());
+
+        write("Persona3.txt", "");
+        write("Persona4.txt", "Mario;Rossi;;;trenta\n");
+        repository.loadAll();
+        assertEquals(Optional.of("3 file non validi nella cartella informazioni sono stati ignorati."),
+                repository.getLoadWarning());
+    }
+
+    @Test
+    void describesTheFolder() {
+        assertEquals("Cartella: " + folder.toAbsolutePath(), repository.describeLocation());
     }
 
     @Test

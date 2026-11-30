@@ -1,7 +1,6 @@
-package org.turing.addressbook;
+package org.turing.addressbook.bootstrap;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import org.turing.addressbook.persistence.jdbc.DatabaseConfig;
 
 import java.nio.file.Files;
@@ -12,39 +11,44 @@ import java.nio.file.Path;
  * click (che, soprattutto su macOS, può partire da una cartella di lavoro diversa).
  * Quando si avvia dall'IDE si usa la cartella di lavoro. Per forzare una cartella:
  * {@code java -Drubrica.dir=C:\prova -jar Rubrica.jar}.
+ * <p>
+ * La cartella si calcola una volta sola all'avvio ({@link #nextToJar()}); i test creano
+ * direttamente {@code new AppPaths(cartellaTemporanea)} senza toccare le proprietà di sistema.
+ *
+ * @param directory la cartella che contiene i file dell'applicazione
  */
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class AppPaths {
+public record AppPaths(@NonNull Path directory) {
 
-    public static final String DIRECTORY_PROPERTY = "rubrica.dir";
-    public static final String DATA_FILE_NAME = "informazioni.txt";
-    public static final String DATA_FOLDER_NAME = "informazioni";
-    public static final String USERS_FILE_NAME = "utenti.txt";
-    public static final String DATABASE_CREDENTIALS_FILE_NAME = DatabaseConfig.FILE_NAME;
+    private static final String DIRECTORY_PROPERTY = "rubrica.dir";
+    private static final String DATA_FILE_NAME = "informazioni.txt";
+    private static final String DATA_FOLDER_NAME = "informazioni";
+    private static final String USERS_FILE_NAME = "utenti.txt";
+    private static final String DATABASE_CREDENTIALS_FILE_NAME = DatabaseConfig.FILE_NAME;
 
-    public static Path applicationDirectory() {
-        return resolveApplicationDirectory(System.getProperty(DIRECTORY_PROPERTY), codeLocation(),
-                Path.of(System.getProperty("user.dir")));
+    /** La cartella di {@code Rubrica.jar}, oppure quella forzata con {@code -Drubrica.dir}. */
+    public static AppPaths nextToJar() {
+        return new AppPaths(resolveApplicationDirectory(System.getProperty(DIRECTORY_PROPERTY), codeLocation(),
+                Path.of(System.getProperty("user.dir"))));
     }
 
     /** File unico della traccia base (usato da {@code FilePersonaRepository}). */
-    public static Path dataFile() {
-        return applicationDirectory().resolve(DATA_FILE_NAME);
+    public Path dataFile() {
+        return directory.resolve(DATA_FILE_NAME);
     }
 
     /** Cartella con un file per persona dell'estensione 1 (usata da {@code FolderPersonaRepository}). */
-    public static Path dataFolder() {
-        return applicationDirectory().resolve(DATA_FOLDER_NAME);
+    public Path dataFolder() {
+        return directory.resolve(DATA_FOLDER_NAME);
     }
 
     /** Utenti che possono accedere, dell'estensione 2 (usato da {@code FileUtenteRepository}). */
-    public static Path usersFile() {
-        return applicationDirectory().resolve(USERS_FILE_NAME);
+    public Path usersFile() {
+        return directory.resolve(USERS_FILE_NAME);
     }
 
     /** Credenziali di MySQL, dell'estensione 5 (lette da {@code DatabaseConfig}). */
-    public static Path databaseCredentialsFile() {
-        return applicationDirectory().resolve(DATABASE_CREDENTIALS_FILE_NAME);
+    public Path databaseCredentialsFile() {
+        return directory.resolve(DATABASE_CREDENTIALS_FILE_NAME);
     }
 
     /**
@@ -66,7 +70,7 @@ public final class AppPaths {
 
     private static Path codeLocation() {
         try {
-            return Path.of(App.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            return Path.of(AppPaths.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         } catch (Exception e) { // SecurityException, URISyntaxException, NullPointerException...
             return null;
         }

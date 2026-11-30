@@ -94,6 +94,7 @@ public record DatabaseConfig(@NonNull String host, int port, @NonNull String dat
     }
 
     /** Dove ci si collega, da mostrare all'utente: senza password. */
+    @Override
     public String describe() {
         return username + "@" + host + ":" + port + "/" + database;
     }

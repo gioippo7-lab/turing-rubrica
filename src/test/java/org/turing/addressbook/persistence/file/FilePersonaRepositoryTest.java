@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -49,7 +50,7 @@ class FilePersonaRepositoryTest {
     @Test
     void missingFileGivesEmptyListWithoutCreatingIt() {
         assertTrue(repository.loadAll().isEmpty());
-        assertEquals(0, repository.getIgnoredLineCount());
+        assertEquals(0, repository.getIgnoredEntryCount());
         assertFalse(Files.exists(dataFile));
     }
 
@@ -84,7 +85,7 @@ class FilePersonaRepositoryTest {
         Files.writeString(dataFile, "\uFEFFSteve;Jobs;via Cupertino 13;0612344;56\n", StandardCharsets.UTF_8);
 
         assertEquals(List.of(STEVE), repository.loadAll());
-        assertEquals(0, repository.getIgnoredLineCount());
+        assertEquals(0, repository.getIgnoredEntryCount());
     }
 
     @Test
@@ -93,7 +94,7 @@ class FilePersonaRepositoryTest {
                 StandardCharsets.UTF_8);
 
         assertEquals(List.of(STEVE, BILL), repository.loadAll());
-        assertEquals(0, repository.getIgnoredLineCount());
+        assertEquals(0, repository.getIgnoredEntryCount());
     }
 
     @Test
@@ -106,18 +107,39 @@ class FilePersonaRepositoryTest {
                 """, StandardCharsets.UTF_8);
 
         assertEquals(List.of(STEVE, BILL), repository.loadAll());
-        assertEquals(2, repository.getIgnoredLineCount());
+        assertEquals(2, repository.getIgnoredEntryCount());
     }
 
     @Test
-    void ignoredLineCountIsResetOnEveryLoad() throws IOException {
+    void ignoredEntryCountIsResetOnEveryLoad() throws IOException {
         Files.writeString(dataFile, "riga sbagliata\n", StandardCharsets.UTF_8);
         repository.loadAll();
-        assertEquals(1, repository.getIgnoredLineCount());
+        assertEquals(1, repository.getIgnoredEntryCount());
 
         Files.writeString(dataFile, "Steve;Jobs;via Cupertino 13;0612344;56\n", StandardCharsets.UTF_8);
         repository.loadAll();
-        assertEquals(0, repository.getIgnoredLineCount());
+        assertEquals(0, repository.getIgnoredEntryCount());
+    }
+
+    @Test
+    void loadWarningSaysHowManyLinesWereIgnored() throws IOException {
+        Files.writeString(dataFile, "Steve;Jobs;via Cupertino 13;0612344;56\n", StandardCharsets.UTF_8);
+        repository.loadAll();
+        assertEquals(Optional.empty(), repository.getLoadWarning());
+
+        Files.writeString(dataFile, "riga sbagliata\n", StandardCharsets.UTF_8);
+        repository.loadAll();
+        assertEquals(Optional.of("1 riga non valida in informazioni.txt è stata ignorata."), repository.getLoadWarning());
+
+        Files.writeString(dataFile, "riga sbagliata\naltra riga\n", StandardCharsets.UTF_8);
+        repository.loadAll();
+        assertEquals(Optional.of("2 righe non valide in informazioni.txt sono state ignorate."),
+                repository.getLoadWarning());
+    }
+
+    @Test
+    void describesTheFile() {
+        assertEquals("File: " + dataFile.toAbsolutePath(), repository.describeLocation());
     }
 
     @Test

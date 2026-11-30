@@ -70,4 +70,9 @@ public final class JdbcPersonaRepository implements IPersonaRepository {
             throw SqlErrors.toPersistenceException("Salvataggio delle persone sul database non riuscito.", e);
         }
     }
+
+    @Override
+    public String describeLocation() {
+        return "Database: " + connections.describe();
+    }
 }

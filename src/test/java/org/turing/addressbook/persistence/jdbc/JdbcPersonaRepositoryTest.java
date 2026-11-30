@@ -30,6 +30,14 @@ class JdbcPersonaRepositoryTest {
     }
 
     @Test
+    void describesTheDatabaseWithoutThePassword() {
+        DatabaseConfig config = new DatabaseConfig("db.example", 3307, "rubrica_prova", "mario", "segreta");
+
+        assertEquals("Database: mario@db.example:3307/rubrica_prova", new JdbcPersonaRepository(config).describeLocation());
+        assertEquals("Database: database", repository.describeLocation()); // factory senza descrizione
+    }
+
+    @Test
     void emptyTableGivesEmptyList() {
         assertTrue(repository.loadAll().isEmpty());
     }

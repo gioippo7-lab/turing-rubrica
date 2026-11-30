@@ -38,6 +38,11 @@ class FileUtenteRepositoryTest {
     }
 
     @Test
+    void describesTheFile() {
+        assertEquals("File: " + usersFile.toAbsolutePath(), repository.describeLocation());
+    }
+
+    @Test
     void missingFileGivesNoUsersWithoutCreatingIt() {
         assertTrue(repository.loadAll().isEmpty());
         assertFalse(Files.exists(usersFile));

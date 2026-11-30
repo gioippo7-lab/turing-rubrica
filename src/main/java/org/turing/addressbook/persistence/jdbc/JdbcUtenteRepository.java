@@ -65,4 +65,9 @@ public final class JdbcUtenteRepository implements IUtenteRepository {
             throw SqlErrors.toPersistenceException("Salvataggio degli utenti sul database non riuscito.", e);
         }
     }
+
+    @Override
+    public String describeLocation() {
+        return "Database: " + connections.describe();
+    }
 }

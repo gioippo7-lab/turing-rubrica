@@ -71,14 +71,17 @@ I test della GUI vengono saltati automaticamente se non c'è un display
 
 ```
 src/main/java/org/turing/addressbook/
-├── App.java          composition root: chiede l'origine dei dati, crea e collega gli strati, avvia la GUI sull'EDT
-├── AppPaths.java     posizione di informazioni, utenti.txt e credenziali_database.properties (accanto a Rubrica.jar)
+├── App.java          composition root: ordine dell'avvio (scelta dei dati → login → finestra principale)
+│                     e collegamento degli strati, sull'EDT
+├── bootstrap/        AppPaths (posizione di informazioni, utenti.txt e credenziali_database.properties,
+│                     accanto a Rubrica.jar), Storage (sceglie i repository concreti per Cartella o
+│                     Database), UiDefaults (aspetto grafico e bottoni Sì/No in italiano)
 ├── model/
 │   ├── persona/      Persona con le annotazioni Jakarta Validation, PersonaConstraints (limiti e
 │   │                 messaggi dei vincoli), PersonaValidator (li verifica con Hibernate Validator)
 │   └── auth/         Utente (username + hash della password)
-├── persistence/      il contratto: IPersonaRepository, IUtenteRepository, PersistenceException;
-│   │                 StorageType (Cartella / Database)
+├── persistence/      il contratto: IPersonaRepository, IUtenteRepository (con describeLocation per i
+│   │                 messaggi e getLoadWarning per i file ignorati), PersistenceException
 │   ├── file/         FolderPersonaRepository (cartella informazioni), FilePersonaRepository (file unico
 │   │                 informazioni.txt, alternativa), FileUtenteRepository (utenti.txt),
 │   │                 PersonaFormat (formato della riga), TextFiles (lettura/scrittura sicura)
@@ -93,7 +96,7 @@ src/main/java/org/turing/addressbook/
     │                 PersonaTableModel (tabella)
     ├── editor/       PersonaEditorDialog + PersonaForm (editor persona)
     ├── login/        ILoginView + LoginDialog (finestra di login), LoginPresenter (logica di LOGIN)
-    ├── startup/      StorageChooser (scelta Cartella / Database all'avvio)
+    ├── startup/      StorageChooser + StorageType (scelta Cartella / Database all'avvio)
     └── common/       Toolbars (comandi come Action con icona, toolbar e scorciatoie)
 ```
 
@@ -128,7 +131,7 @@ Steve;Jobs;via Cupertino 13;0612344;56
 - Ogni file viene scritto su `PersonaN.txt.tmp` e poi sostituito in un'unica operazione. I file in
   più vengono cancellati solo dopo aver scritto tutti gli altri: un'interruzione non fa perdere persone.
 - Un eventuale `informazioni.txt` della versione base non viene letto né importato. Per tornare al
-  file unico basta cambiare in `App` la riga che crea il repository (`FilePersonaRepository`).
+  file unico basta cambiare in `Storage.folder` la riga che crea il repository (`FilePersonaRepository`).
 
 ### Utenti (`utenti.txt`)
 

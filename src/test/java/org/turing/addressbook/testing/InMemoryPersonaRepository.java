@@ -31,6 +31,11 @@ public final class InMemoryPersonaRepository implements IPersonaRepository {
     }
 
     @Override
+    public String describeLocation() {
+        return "Memoria";
+    }
+
+    @Override
     public List<Persona> loadAll() {
         if (failOnLoad) {
             throw new PersistenceException(LOAD_FAILURE);

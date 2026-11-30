@@ -35,6 +35,13 @@ class JdbcUtenteRepositoryTest {
     }
 
     @Test
+    void describesTheDatabaseWithoutThePassword() {
+        DatabaseConfig config = new DatabaseConfig("db.example", 3307, "rubrica_prova", "mario", "segreta");
+
+        assertEquals("Database: mario@db.example:3307/rubrica_prova", new JdbcUtenteRepository(config).describeLocation());
+    }
+
+    @Test
     void schemaCreatesTheDefaultAdminWithAValidBcryptHash() {
         List<Utente> utenti = repository.loadAll();
 

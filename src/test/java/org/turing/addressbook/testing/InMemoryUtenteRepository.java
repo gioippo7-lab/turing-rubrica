@@ -25,6 +25,11 @@ public final class InMemoryUtenteRepository implements IUtenteRepository {
     }
 
     @Override
+    public String describeLocation() {
+        return "Memoria";
+    }
+
+    @Override
     public List<Utente> loadAll() {
         if (failOnLoad) {
             throw new PersistenceException(LOAD_FAILURE);

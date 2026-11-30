@@ -56,4 +56,9 @@ public final class FileUtenteRepository implements IUtenteRepository {
         }
         TextFiles.writeAtomically(file, lines);
     }
+
+    @Override
+    public String describeLocation() {
+        return "File: " + file.getAbsolutePath();
+    }
 }

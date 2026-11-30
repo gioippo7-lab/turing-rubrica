@@ -1,7 +1,6 @@
 package org.turing.addressbook.ui.startup;
 
 import org.junit.jupiter.api.Test;
-import org.turing.addressbook.persistence.StorageType;
 
 import javax.swing.JOptionPane;
 import java.util.Optional;

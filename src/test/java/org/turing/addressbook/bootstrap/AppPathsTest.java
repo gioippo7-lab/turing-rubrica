@@ -1,4 +1,4 @@
-package org.turing.addressbook;
+package org.turing.addressbook.bootstrap;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -43,20 +43,12 @@ class AppPathsTest {
     }
 
     @Test
-    void dataFileAndFolderAreInTheApplicationDirectory() {
-        String previous = System.getProperty(AppPaths.DIRECTORY_PROPERTY);
-        System.setProperty(AppPaths.DIRECTORY_PROPERTY, directory.toString());
-        try {
-            assertEquals(directory, AppPaths.applicationDirectory());
-            assertEquals(directory.resolve("informazioni.txt"), AppPaths.dataFile());
-            assertEquals(directory.resolve("informazioni"), AppPaths.dataFolder());
-            assertEquals(directory.resolve("utenti.txt"), AppPaths.usersFile());
-        } finally {
-            if (previous == null) {
-                System.clearProperty(AppPaths.DIRECTORY_PROPERTY);
-            } else {
-                System.setProperty(AppPaths.DIRECTORY_PROPERTY, previous);
-            }
-        }
+    void filesAreInTheApplicationDirectory() {
+        AppPaths paths = new AppPaths(directory);
+
+        assertEquals(directory.resolve("informazioni.txt"), paths.dataFile());
+        assertEquals(directory.resolve("informazioni"), paths.dataFolder());
+        assertEquals(directory.resolve("utenti.txt"), paths.usersFile());
+        assertEquals(directory.resolve("credenziali_database.properties"), paths.databaseCredentialsFile());
     }
 }

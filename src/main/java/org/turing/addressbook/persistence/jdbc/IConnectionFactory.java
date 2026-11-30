@@ -12,4 +12,9 @@ public interface IConnectionFactory {
 
     /** Una nuova connessione, che il chiamante deve chiudere. */
     Connection open() throws SQLException;
+
+    /** A quale database ci si collega, da mostrare all'utente: mai la password. */
+    default String describe() {
+        return "database";
+    }
 }

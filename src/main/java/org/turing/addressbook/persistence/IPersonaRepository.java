@@ -3,6 +3,7 @@ package org.turing.addressbook.persistence;
 import org.turing.addressbook.model.persona.Persona;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Contratto dello strato di persistenza (pattern Repository): il resto dell'applicazione
@@ -25,4 +26,17 @@ public interface IPersonaRepository {
      *                              in precedenza restano intatti
      */
     void saveAll(List<Persona> personas);
+
+    /** Dove sono i dati, da citare nei messaggi di errore (es. "Cartella: .../informazioni"). */
+    String describeLocation();
+
+    /**
+     * Avviso da mostrare all'utente sull'ultimo {@link #loadAll()}, ad esempio quanti file
+     * malformati sono stati ignorati.
+     *
+     * @return vuoto se tutto è stato letto (sempre vuoto per chi non scarta mai nulla)
+     */
+    default Optional<String> getLoadWarning() {
+        return Optional.empty();
+    }
 }

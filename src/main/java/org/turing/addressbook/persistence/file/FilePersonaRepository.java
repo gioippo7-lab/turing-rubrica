@@ -10,6 +10,7 @@ import java.io.File;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
 
 /**
@@ -26,12 +27,12 @@ public final class FilePersonaRepository implements IPersonaRepository {
 
     /** Righe scartate perché malformate durante l'ultimo {@link #loadAll()}. */
     @Getter
-    private int ignoredLineCount;
+    private int ignoredEntryCount;
 
     @Override
     public List<Persona> loadAll() {
         List<Persona> personas = new ArrayList<>();
-        ignoredLineCount = 0;
+        ignoredEntryCount = 0;
         if (!file.exists()) {
             return personas; // requisito: se il file non esiste non succede nulla
         }
@@ -42,7 +43,7 @@ public final class FilePersonaRepository implements IPersonaRepository {
             try {
                 personas.add(PersonaFormat.parse(line));
             } catch (IllegalArgumentException malformedLine) {
-                ignoredLineCount++;
+                ignoredEntryCount++;
             }
         }
         return personas;
@@ -51,5 +52,20 @@ public final class FilePersonaRepository implements IPersonaRepository {
     @Override
     public void saveAll(List<Persona> personas) {
         TextFiles.writeAtomically(file, personas.stream().map(PersonaFormat::format).toList());
+    }
+
+    @Override
+    public String describeLocation() {
+        return "File: " + file.getAbsolutePath();
+    }
+
+    @Override
+    public Optional<String> getLoadWarning() {
+        if (ignoredEntryCount == 0) {
+            return Optional.empty();
+        }
+        return Optional.of(ignoredEntryCount == 1
+                ? "1 riga non valida in " + file.getName() + " è stata ignorata."
+                : ignoredEntryCount + " righe non valide in " + file.getName() + " sono state ignorate.");
     }
 }

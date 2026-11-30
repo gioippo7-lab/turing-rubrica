@@ -1,4 +1,4 @@
-package org.turing.addressbook.persistence;
+package org.turing.addressbook.ui.startup;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

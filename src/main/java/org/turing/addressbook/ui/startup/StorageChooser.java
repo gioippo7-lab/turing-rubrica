@@ -2,7 +2,6 @@ package org.turing.addressbook.ui.startup;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.turing.addressbook.persistence.StorageType;
 import org.turing.addressbook.ui.main.MainFrame;
 
 import javax.swing.JOptionPane;

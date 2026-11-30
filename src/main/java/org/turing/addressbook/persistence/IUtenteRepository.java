@@ -12,4 +12,7 @@ public interface IUtenteRepository {
 
     /** Sostituisce gli utenti salvati con quelli passati. */
     void saveAll(List<Utente> utenti);
+
+    /** Dove sono gli utenti, da citare nei messaggi di errore (es. "File: .../utenti.txt"). */
+    String describeLocation();
 }
