@@ -78,7 +78,8 @@ src/main/java/org/turing/addressbook/
 │                     e collegamento degli strati, sull'EDT
 ├── bootstrap/        AppPaths (posizione di informazioni, utenti.txt e credenziali_database.properties,
 │                     accanto a Rubrica.jar), Storage (sceglie i repository concreti per Cartella o
-│                     Database), UiDefaults (aspetto grafico e bottoni Sì/No in italiano)
+│                     Database), UiDefaults (aspetto grafico, testi ingranditi del 25% con
+│                     FONT_SCALE, bottoni Sì/No in italiano)
 ├── common/           AppException: base degli errori previsti, con il messaggio per l'utente
 │                     (la UI cattura solo questa)
 ├── model/

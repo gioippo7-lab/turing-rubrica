@@ -228,6 +228,15 @@ class MainFrameTest {
     }
 
     @Test
+    void tableRowsAreTallerThanTheirText() throws Exception {
+        withFrame(serviceWith(), frame -> {
+            JTable table = find(frame.getContentPane(), "personaTable", JTable.class);
+            int textHeight = table.getFontMetrics(table.getFont()).getHeight();
+            assertEquals(textHeight + MainFrame.ROW_PADDING, table.getRowHeight());
+        });
+    }
+
+    @Test
     void tableShowsOneRowPerPersonaWithThreeColumns() throws Exception {
         withFrame(serviceWith(new Persona("Steve", "Jobs", "via Cupertino 13", "0612344", 56),
                 new Persona("Bill", "Gates", "via Redmond 10", "06688989", 60)), frame -> {

@@ -38,6 +38,8 @@ import java.util.Optional;
 public final class MainFrame extends JFrame implements IMainView {
 
     public static final String TITLE = "Rubrica";
+    /** Spazio sopra e sotto il testo di ogni riga della tabella, in pixel (totale). */
+    static final int ROW_PADDING = 8;
 
     private final JTable table;
     private final transient MainPresenter presenter;
@@ -51,6 +53,8 @@ public final class MainFrame extends JFrame implements IMainView {
         table.setName("personaTable");
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setFillsViewportHeight(true);
+        // L'altezza delle righe di Swing è fissa (16 px): si adatta al font, che può essere ingrandito.
+        table.setRowHeight(table.getFontMetrics(table.getFont()).getHeight() + ROW_PADDING);
         table.getTableHeader().setReorderingAllowed(false);
         table.addMouseListener(new MouseAdapter() {
             @Override
