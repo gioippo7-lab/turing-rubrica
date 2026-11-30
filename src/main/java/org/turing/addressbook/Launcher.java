@@ -8,8 +8,10 @@ import java.awt.GraphicsEnvironment;
  * <p>
  * L'applicazione è compilata per Java 17. Su una Java più vecchia le sue classi non si caricano
  * ({@code UnsupportedClassVersionError}) e, con il doppio click sul jar, non comparirebbe nulla.
- * Questa classe invece è compilata per Java 8 (vedi l'esecuzione {@code compile-launcher} nel
- * {@code pom.xml}), quindi parte anche su una Java vecchia e può spiegare all'utente cosa fare.
+ * Questa classe invece, nella build Maven, viene ricompilata per Java 8 (esecuzione
+ * {@code compile-launcher-java8} di {@code maven-antrun-plugin} nel {@code pom.xml}), quindi parte
+ * anche su una Java vecchia e può spiegare all'utente cosa fare. Dall'IDE è compilata per Java 17
+ * come il resto, e va bene così: lì si avvia con una JDK recente.
  * <p>
  * Va scritta solo con sintassi e API di Java 8 e non deve usare Lombok né altre classi
  * dell'applicazione prima del controllo.

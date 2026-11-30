@@ -19,6 +19,7 @@
         <!-- Launcher controlla la versione di Java e poi avvia App -->
         <main.class>org.turing.addressbook.Launcher</main.class>
         <launcher.source>org/turing/addressbook/Launcher.java</launcher.source>
+        <launcher.class>org/turing/addressbook/Launcher.class</launcher.class>
 
         <lombok.version>1.18.48</lombok.version>
         <hibernate-validator.version>9.2.0.Final</hibernate-validator.version>
@@ -114,34 +115,37 @@
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
+            </plugin>
+            <!-- Ricompila Launcher per Java 8 dopo la compilazione normale (Java 17): così anche una Java
+                 vecchia lo avvia e mostra "Rubrica richiede Java 17 o successivo" invece di non fare nulla.
+                 Si usa un javac a parte, e non una seconda esecuzione di maven-compiler-plugin, perché gli IDE
+                 (IntelliJ, Eclipse) importerebbero il release 8 per tutto il codice. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
                 <executions>
-                    <!-- Tutta l'applicazione per Java 17, tranne Launcher -->
                     <execution>
-                        <id>default-compile</id>
-                        <configuration>
-                            <excludes>
-                                <exclude>${launcher.source}</exclude>
-                            </excludes>
-                        </configuration>
-                    </execution>
-                    <!-- Launcher per Java 8: così anche una Java vecchia lo avvia e mostra il messaggio
-                         "Rubrica richiede Java 17 o successivo" invece di non fare nulla -->
-                    <execution>
-                        <id>compile-launcher</id>
-                        <phase>compile</phase>
+                        <id>compile-launcher-java8</id>
+                        <phase>process-classes</phase>
                         <goals>
-                            <goal>compile</goal>
+                            <goal>run</goal>
                         </goals>
                         <configuration>
-                            <release>8</release>
-                            <proc>none</proc>
-                            <includes>
-                                <include>${launcher.source}</include>
-                            </includes>
-                            <compilerArgs>
-                                <!-- javac avvisa che il target 8 è obsoleto: qui è voluto -->
-                                <arg>-Xlint:-options</arg>
-                            </compilerArgs>
+                            <target>
+                                <!-- senza il delete, javac lo salterebbe: la classe per Java 17 è più recente del sorgente -->
+                                <delete file="${project.build.outputDirectory}/${launcher.class}"/>
+                                <javac srcdir="${project.build.sourceDirectory}" sourcepath=""
+                                       includes="${launcher.source}"
+                                       destdir="${project.build.outputDirectory}"
+                                       classpath="${project.build.outputDirectory}"
+                                       release="8" encoding="${project.build.sourceEncoding}" debug="true"
+                                       includeantruntime="false">
+                                    <!-- javac avvisa che il target 8 è obsoleto: qui è voluto -->
+                                    <compilerarg value="-Xlint:-options"/>
+                                    <compilerarg value="-implicit:none"/>
+                                </javac>
+                            </target>
                         </configuration>
                     </execution>
                 </executions>
