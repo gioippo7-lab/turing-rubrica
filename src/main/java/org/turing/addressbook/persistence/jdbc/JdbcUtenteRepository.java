@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * Gli utenti del login nella tabella {@code utenti} di MySQL (username e hash bcrypt
- * della password). L'utente iniziale admin / admin è già inserito da {@code schema_database.sql}.
+ * della password). L'utente iniziale è già inserito da {@code schema_database.sql}.
  */
 @RequiredArgsConstructor
 public final class JdbcUtenteRepository implements IUtenteRepository {

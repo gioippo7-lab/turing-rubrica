@@ -2,6 +2,7 @@ package org.turing.addressbook.persistence.jdbc;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.turing.addressbook.common.AppException;
 import org.turing.addressbook.model.persona.Persona;
 import org.turing.addressbook.model.auth.Utente;
 import org.turing.addressbook.persistence.PersistenceException;
@@ -16,7 +17,6 @@ import java.sql.SQLException;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,8 +46,8 @@ class JdbcUtenteRepositoryTest {
         List<Utente> utenti = repository.loadAll();
 
         assertEquals(1, utenti.size());
-        assertEquals(AuthService.DEFAULT_USERNAME, utenti.get(0).username());
-        assertTrue(new PasswordHasher().verify(AuthService.DEFAULT_PASSWORD.toCharArray(), utenti.get(0).passwordHash()));
+        assertEquals("admin", utenti.get(0).username());
+        assertTrue(new PasswordHasher().verify("admin".toCharArray(), utenti.get(0).passwordHash()));
     }
 
     @Test
@@ -87,12 +87,11 @@ class JdbcUtenteRepositoryTest {
     }
 
     @Test
-    void ensureDefaultUserCreatesAdminInAnEmptyTable() throws SQLException {
+    void emptyTableFailsTheCheckAndNoUserIsCreated() throws SQLException {
         database.execute("DELETE FROM utenti");
         AuthService auth = new AuthService(repository, new PasswordHasher(PasswordHasher.MIN_COST));
 
-        assertTrue(auth.ensureDefaultUser());
-        assertFalse(auth.ensureDefaultUser());
-        assertTrue(auth.authenticate("admin", "admin".toCharArray()).isPresent());
+        assertThrows(AppException.class, auth::checkUsersExist);
+        assertTrue(repository.loadAll().isEmpty());
     }
 }

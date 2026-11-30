@@ -31,7 +31,8 @@ informazioni.txt
 informazioni.txt.tmp
 informazioni.txt.bak
 informazioni/
-utenti.txt
+# solo quello nella radice: src/dist/utenti.txt (utente iniziale) va versionato
+/utenti.txt
 
 # Credenziali reali del database (il modello con segnaposto sta in src/dist/)
 /credenziali_database.properties

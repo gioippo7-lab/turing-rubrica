@@ -6,6 +6,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.turing.addressbook.model.auth.Utente;
 import org.turing.addressbook.persistence.IUtenteRepository;
 import org.turing.addressbook.persistence.PersistenceException;
+import org.turing.addressbook.service.auth.PasswordHasher;
 
 import java.io.File;
 import java.io.IOException;
@@ -43,9 +44,20 @@ class FileUtenteRepositoryTest {
     }
 
     @Test
-    void missingFileGivesNoUsersWithoutCreatingIt() {
-        assertTrue(repository.loadAll().isEmpty());
+    void missingFileIsAnErrorAndIsNotCreated() {
+        PersistenceException e = assertThrows(PersistenceException.class, repository::loadAll);
+
+        assertEquals("Manca il file utenti.txt: deve trovarsi nella stessa cartella di Rubrica.jar.", e.getMessage());
         assertFalse(Files.exists(usersFile));
+    }
+
+    @Test
+    void distributedFileContainsOnlyAdminWithPasswordAdmin() {
+        List<Utente> utenti = new FileUtenteRepository(Path.of("src", "dist", "utenti.txt").toFile()).loadAll();
+
+        assertEquals(1, utenti.size());
+        assertEquals("admin", utenti.get(0).username());
+        assertTrue(new PasswordHasher().verify("admin".toCharArray(), utenti.get(0).passwordHash()));
     }
 
     @Test
@@ -74,7 +86,7 @@ class FileUtenteRepositoryTest {
 
     @Test
     void malformedLineIsAnErrorNamingFileAndLine() throws IOException {
-        // Niente righe ignorate in silenzio: un utenti.txt rovinato non deve far ricreare admin/admin.
+        // Niente righe ignorate in silenzio: un utenti.txt rovinato è un errore.
         Files.writeString(usersFile, "admin;$2b$04$holnVNZ.mmYU19VquoTDaOitiUU3DL4U1Jx3uwJabuH10lrNa.97q\nsolo-username\n", StandardCharsets.UTF_8);
 
         PersistenceException e = assertThrows(PersistenceException.class, () -> repository.loadAll());

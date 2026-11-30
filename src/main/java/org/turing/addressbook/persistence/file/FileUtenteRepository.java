@@ -13,8 +13,9 @@ import java.util.List;
 /**
  * Gli utenti del login in {@code utenti.txt}, una riga {@code username;hash} per utente.
  * <p>
- * A differenza della rubrica, una riga malformata è un errore e non viene saltata: se il file
- * si rovinasse e venisse letto come vuoto, all'avvio si ricreerebbe l'utente admin/admin.
+ * Il file arriva con il pacchetto di distribuzione (con l'utente iniziale) e l'applicazione
+ * non lo crea mai: se manca è un errore. A differenza della rubrica, anche una riga malformata è
+ * un errore e non viene saltata, così un file rovinato non viene letto con meno utenti del dovuto.
  */
 @RequiredArgsConstructor
 public final class FileUtenteRepository implements IUtenteRepository {
@@ -26,10 +27,11 @@ public final class FileUtenteRepository implements IUtenteRepository {
 
     @Override
     public List<Utente> loadAll() {
-        List<Utente> utenti = new ArrayList<>();
-        if (!file.exists()) {
-            return utenti;
+        if (!file.isFile()) {
+            throw new PersistenceException("Manca il file " + file.getName()
+                    + ": deve trovarsi nella stessa cartella di Rubrica.jar.");
         }
+        List<Utente> utenti = new ArrayList<>();
         List<String> lines = TextFiles.readLines(file);
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);

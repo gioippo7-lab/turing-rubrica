@@ -24,6 +24,6 @@ CREATE TABLE IF NOT EXISTS utenti (
     password_hash VARCHAR(255) NOT NULL
 );
 
--- Utente iniziale: admin / admin (hash bcrypt 2b, costo 12). Non viene reinserito se esiste già.
+-- Utente iniziale (password come hash bcrypt 2b, costo 12). Non viene reinserito se esiste già.
 INSERT IGNORE INTO utenti (username, password_hash)
 VALUES ('admin', '$2b$12$VSgAsvid9Lfd/5IXISLMGehcvgSs48Ju0lFYMH7aOJs/w9DlFYIVK');

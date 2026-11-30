@@ -8,12 +8,15 @@ import java.util.Optional;
 public interface IAuthService {
 
     /**
-     * Se non esiste ancora nessun utente crea quello iniziale (admin / admin).
+     * Controlla, prima del login, che ci sia almeno un utente. Gli utenti non vengono mai creati
+     * dall'applicazione: arrivano con il pacchetto di distribuzione ({@code utenti.txt}) o da
+     * {@code schema_database.sql}.
      *
-     * @return true se l'ha creato
+     * @throws org.turing.addressbook.common.AppException se non c'è nessun utente
      * @throws org.turing.addressbook.persistence.PersistenceException se gli utenti non si possono leggere
+     *                                                                 (es. {@code utenti.txt} mancante)
      */
-    boolean ensureDefaultUser();
+    void checkUsersExist();
 
     /**
      * @return l'utente, se username e password sono giusti; vuoto in tutti gli altri casi

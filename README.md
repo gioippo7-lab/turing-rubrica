@@ -52,7 +52,8 @@ I test della GUI vengono saltati automaticamente se non c'è un display
 - In ogni finestra i bottoni sono nella **toolbar** in alto, con testo e icona.
 - Dopo la scelta compare la finestra di **login** (campi Utente e Password, bottone **LOGIN**;
   Invio = LOGIN).
-  Al primo avvio l'utente è **`admin`** con password **`admin`**.
+  L'utente iniziale è **`admin`** con password **`admin`** (nel file `utenti.txt` distribuito e
+  nello script del database).
 - Con dati errati compare `Login errato`, la password viene cancellata e si può riprovare; la
   finestra principale non si apre. Chiudendo la finestra di login l'applicazione termina.
 - La finestra principale mostra una riga per persona con Nome, Cognome e Telefono.
@@ -141,7 +142,8 @@ Steve;Jobs;via Cupertino 13;0612344;56
 
 ### Utenti (`utenti.txt`)
 
-Accanto alla cartella `informazioni` c'è `utenti.txt`, una riga per utente:
+`utenti.txt` sta accanto a `Rubrica.jar` (è nel pacchetto di distribuzione) e contiene una riga
+per utente:
 
 ```
 admin;$2b$12$<sale e hash, 53 caratteri>
@@ -151,14 +153,18 @@ admin;$2b$12$<sale e hash, 53 caratteri>
   costo 12, sale casuale), nel formato standard leggibile anche da altri strumenti.
 - bcrypt considera al massimo 72 byte di password (in UTF-8): una password più lunga viene
   rifiutata, non accorciata.
-- Se `utenti.txt` non esiste (o è vuoto) viene creato con l'utente `admin` / `admin`.
-- Non c'è una gestione degli utenti: per ripristinare `admin` / `admin` basta cancellare `utenti.txt`.
-- Se il file contiene una riga non valida compare un errore e la rubrica non si apre: il file
-  non viene mai sovrascritto, così un `utenti.txt` rovinato non ridiventa `admin` / `admin`.
+- Il file distribuito contiene solo l'utente `admin` / `admin`. L'applicazione non crea né modifica
+  mai `utenti.txt`: se manca, o non contiene nessun utente, all'avvio compare un errore e la rubrica
+  non si apre.
+- Non c'è una gestione degli utenti: per ripristinare `admin` / `admin` basta ricopiare `utenti.txt`
+  dal pacchetto di distribuzione (o da `src/dist/`).
+- Se il file contiene una riga non valida compare un errore e la rubrica non si apre.
+- Per avviare dall'IDE serve una copia di `utenti.txt` nella cartella del progetto (quella vera
+  non va su git: è in `.gitignore`).
 - La verifica della password dura circa un quarto di secondo (è voluto: rende lenti i tentativi a
   forza bruta); intanto il cursore mostra l'attesa.
 - Un `utenti.txt` creato da una versione precedente (hash `pbkdf2_sha256$...`) non è più valido:
-  va cancellato, e al prossimo avvio viene ricreato `admin` / `admin` con bcrypt.
+  va sostituito con quello del pacchetto di distribuzione.
 
 ### Database MySQL
 
@@ -189,8 +195,8 @@ schema `turing_rubrica`. Lo schema si crea **solo** con lo script `schema_databa
   un'unica transazione (cancella e reinserisce): o riesce tutto, o il database resta com'era.
   Stesso contratto dei repository su file, così il resto dell'applicazione non cambia.
 - Solo `PreparedStatement` con parametri `?`: i valori inseriti dall'utente non entrano mai nel testo SQL.
-- Le password degli utenti sono hash bcrypt, come in `utenti.txt`. Se la tabella `utenti` è vuota,
-  al primo avvio viene creato `admin` / `admin`.
+- Le password degli utenti sono hash bcrypt, come in `utenti.txt`. Gli utenti li inserisce solo
+  `schema_database.sql`: se la tabella `utenti` è vuota compare un errore e la rubrica non si apre.
 - Se la connessione non riesce (server spento, credenziali errate, schema mancante, file delle
   credenziali assente) compare un messaggio che dice cosa controllare e la rubrica non si apre.
   Il collegamento rinuncia dopo 5 secondi.
@@ -201,8 +207,10 @@ schema `turing_rubrica`. Lo schema si crea **solo** con lo script `schema_databa
 
 1. `mvn clean package` → `target/Rubrica.jar` (contiene già tutte le librerie: Hibernate Validator, bcrypt, Ikonli,
    driver MySQL; basta una JVM) e `target/Rubrica-dist.zip`, il pacchetto completo con
-   `Rubrica.jar`, `schema_database.sql` e `credenziali_database.properties`.
-2. Copiare `Rubrica.jar` in una cartella qualsiasi: la cartella `informazioni` verrà creata lì accanto.
+   `Rubrica.jar`, `utenti.txt`, `schema_database.sql` e `credenziali_database.properties`.
+2. Estrarre lo zip in una cartella qualsiasi: `Rubrica.jar` e `utenti.txt` devono stare nella stessa
+   cartella (con `credenziali_database.properties`, per usare il database). La cartella
+   `informazioni` verrà creata lì accanto.
 3. Sul computer di destinazione serve **Java 17 o successivo** (`java -version`); va bene anche 21 o 25.
    Con una Java più vecchia (anche la 8) compare il messaggio "Rubrica richiede Java 17 o successivo",
    con la versione trovata e la sua cartella, e l'applicazione si chiude.
@@ -215,7 +223,8 @@ Checklist manuale con il doppio click su `Rubrica.jar` (non dall'IDE):
 |---|---|---|
 | Avvio | doppio click su `Rubrica.jar` | prima finestra con la scelta Cartella / Database; chiudendola l'applicazione termina |
 | Avvio | doppio click con una Java più vecchia della 17 | messaggio "Rubrica richiede Java 17 o successivo", poi l'applicazione si chiude |
-| Login | primo avvio con Cartella | si apre la finestra di login; `utenti.txt` creato con `admin` e l'hash (non la password) |
+| Login | avvio con Cartella | si apre la finestra di login; `utenti.txt` contiene `admin` e l'hash (non la password) |
+| Login | avvio con Cartella senza `utenti.txt` accanto al jar | messaggio `Manca il file utenti.txt...`, la rubrica non si apre e il file non viene creato |
 | Login | login con password sbagliata | `Login errato`, password cancellata, la finestra principale non si apre |
 | Login | chiudo la finestra di login | l'applicazione termina |
 | Login | login con `admin` / `admin` | si apre la finestra principale |

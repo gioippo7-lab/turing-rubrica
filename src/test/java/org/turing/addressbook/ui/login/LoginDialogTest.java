@@ -3,6 +3,7 @@ package org.turing.addressbook.ui.login;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.turing.addressbook.model.auth.Utente;
 import org.turing.addressbook.service.auth.AuthService;
 import org.turing.addressbook.service.auth.IAuthService;
 import org.turing.addressbook.service.auth.PasswordHasher;
@@ -45,8 +46,9 @@ class LoginDialogTest {
 
     @BeforeEach
     void setUp() {
-        auth = new AuthService(new InMemoryUtenteRepository(), new PasswordHasher(PasswordHasher.MIN_COST));
-        auth.ensureDefaultUser();
+        PasswordHasher hasher = new PasswordHasher(PasswordHasher.MIN_COST);
+        auth = new AuthService(new InMemoryUtenteRepository(new Utente("admin", hasher.hash("admin".toCharArray()))),
+                hasher);
     }
 
     private static <T> T onEdt(Supplier<T> action) throws Exception {

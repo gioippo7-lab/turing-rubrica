@@ -67,9 +67,8 @@ class LoginPresenterTest {
     @BeforeEach
     void setUp() {
         PasswordHasher hasher = new PasswordHasher(PasswordHasher.MIN_COST);
-        repository = new InMemoryUtenteRepository();
+        repository = new InMemoryUtenteRepository(new Utente("admin", hasher.hash("admin".toCharArray())));
         IAuthService auth = new AuthService(repository, hasher);
-        auth.ensureDefaultUser(); // admin / admin
         view = new FakeLoginView();
         presenter = new LoginPresenter(auth, view);
     }
@@ -155,8 +154,7 @@ class LoginPresenterTest {
         // Un bug non è un errore previsto: deve arrivare al gestore globale di App.
         IAuthService buggy = new IAuthService() {
             @Override
-            public boolean ensureDefaultUser() {
-                return false;
+            public void checkUsersExist() {
             }
 
             @Override

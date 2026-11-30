@@ -17,5 +17,9 @@
         <file>
             <source>src/dist/credenziali_database.properties</source>
         </file>
+        <!-- utenti del login per la modalità Cartella: l'utente iniziale (solo l'hash bcrypt della password) -->
+        <file>
+            <source>src/dist/utenti.txt</source>
+        </file>
     </files>
 </assembly>

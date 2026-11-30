@@ -3,6 +3,7 @@ package org.turing.addressbook;
 import org.turing.addressbook.bootstrap.AppPaths;
 import org.turing.addressbook.bootstrap.Storage;
 import org.turing.addressbook.bootstrap.UiDefaults;
+import org.turing.addressbook.common.AppException;
 import org.turing.addressbook.persistence.PersistenceException;
 import org.turing.addressbook.service.auth.AuthService;
 import org.turing.addressbook.service.auth.IAuthService;
@@ -58,8 +59,8 @@ public final class App {
         // Login: la finestra principale si apre solo dopo un accesso riuscito.
         IAuthService auth = new AuthService(storage.users(), new PasswordHasher());
         try {
-            auth.ensureDefaultUser(); // nessun utente ancora: crea admin / admin
-        } catch (PersistenceException e) {
+            auth.checkUsersExist(); // utenti.txt mancante o senza utenti, database irraggiungibile...
+        } catch (AppException e) {
             exitWithError(e.getMessage() + "\n\n" + storage.users().describeLocation()
                     + "\nLa rubrica non è stata aperta.");
             return;

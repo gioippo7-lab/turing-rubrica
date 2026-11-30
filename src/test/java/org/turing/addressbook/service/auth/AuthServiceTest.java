@@ -2,6 +2,7 @@ package org.turing.addressbook.service.auth;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.turing.addressbook.common.AppException;
 import org.turing.addressbook.model.auth.Utente;
 import org.turing.addressbook.persistence.PersistenceException;
 import org.turing.addressbook.testing.InMemoryUtenteRepository;
@@ -10,8 +11,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -31,44 +30,34 @@ class AuthServiceTest {
         return new Utente(username, hasher.hash(password.toCharArray()));
     }
 
-    // --- utente iniziale ---------------------------------------------------------------------
+    // --- controllo prima del login -----------------------------------------------------------
 
     @Test
-    void createsAdminAdminWhenThereAreNoUsers() {
-        assertTrue(auth.ensureDefaultUser());
+    void withoutUsersTheCheckFailsAndNothingIsCreated() {
+        AppException e = assertThrows(AppException.class, auth::checkUsersExist);
 
-        assertEquals(1, repository.getStored().size());
-        Utente admin = repository.getStored().get(0);
-        assertEquals("admin", admin.username());
-        assertNotEquals("admin", admin.passwordHash(), "mai la password in chiaro");
-        assertTrue(hasher.verify("admin".toCharArray(), admin.passwordHash()));
-        assertTrue(auth.authenticate("admin", "admin".toCharArray()).isPresent());
+        assertEquals(AuthService.NO_USERS, e.getMessage());
+        assertEquals(0, repository.getSaveCount(), "l'applicazione non crea mai utenti");
+        assertTrue(auth.authenticate("admin", "admin".toCharArray()).isEmpty(), "nessun admin/admin implicito");
     }
 
     @Test
-    void doesNotTouchExistingUsers() {
+    void withUsersTheCheckPassesAndChangesNothing() {
         Utente mario = user("mario", "segreta");
         repository.saveAll(List.of(mario));
 
-        assertFalse(auth.ensureDefaultUser());
+        auth.checkUsersExist();
 
         assertEquals(List.of(mario), repository.getStored());
         assertEquals(1, repository.getSaveCount(), "nessun nuovo salvataggio");
-        assertTrue(auth.authenticate("admin", "admin".toCharArray()).isEmpty(), "admin/admin non esiste più");
     }
 
     @Test
-    void defaultCredentialsAreDocumentedConstants() {
-        assertEquals("admin", AuthService.DEFAULT_USERNAME);
-        assertEquals("admin", AuthService.DEFAULT_PASSWORD);
-    }
-
-    @Test
-    void unreadableUsersFileIsAnErrorNotAReset() {
+    void unreadableUsersAreAPersistenceError() {
         repository.setFailOnLoad(true);
 
-        assertThrows(PersistenceException.class, () -> auth.ensureDefaultUser());
-        assertEquals(0, repository.getSaveCount(), "admin/admin non va ricreato sopra un file illeggibile");
+        assertThrows(PersistenceException.class, auth::checkUsersExist);
+        assertEquals(0, repository.getSaveCount());
     }
 
     // --- autenticazione ----------------------------------------------------------------------
