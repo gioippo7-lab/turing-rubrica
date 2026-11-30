@@ -3,11 +3,11 @@ package org.turing.addressbook;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.turing.addressbook.persistence.DatabaseConfig;
-import org.turing.addressbook.persistence.FileUtenteRepository;
-import org.turing.addressbook.persistence.FolderPersonaRepository;
-import org.turing.addressbook.persistence.JdbcPersonaRepository;
-import org.turing.addressbook.persistence.JdbcUtenteRepository;
+import org.turing.addressbook.persistence.jdbc.DatabaseConfig;
+import org.turing.addressbook.persistence.file.FileUtenteRepository;
+import org.turing.addressbook.persistence.file.FolderPersonaRepository;
+import org.turing.addressbook.persistence.jdbc.JdbcPersonaRepository;
+import org.turing.addressbook.persistence.jdbc.JdbcUtenteRepository;
 import org.turing.addressbook.persistence.PersistenceException;
 import org.turing.addressbook.persistence.StorageType;
 

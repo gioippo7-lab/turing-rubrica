@@ -1,22 +1,22 @@
 package org.turing.addressbook;
 
-import org.turing.addressbook.persistence.DatabaseConfig;
-import org.turing.addressbook.persistence.FileUtenteRepository;
-import org.turing.addressbook.persistence.FolderPersonaRepository;
+import org.turing.addressbook.persistence.jdbc.DatabaseConfig;
+import org.turing.addressbook.persistence.file.FileUtenteRepository;
+import org.turing.addressbook.persistence.file.FolderPersonaRepository;
 import org.turing.addressbook.persistence.IPersonaRepository;
 import org.turing.addressbook.persistence.IUtenteRepository;
-import org.turing.addressbook.persistence.JdbcPersonaRepository;
-import org.turing.addressbook.persistence.JdbcUtenteRepository;
+import org.turing.addressbook.persistence.jdbc.JdbcPersonaRepository;
+import org.turing.addressbook.persistence.jdbc.JdbcUtenteRepository;
 import org.turing.addressbook.persistence.PersistenceException;
 import org.turing.addressbook.persistence.StorageType;
-import org.turing.addressbook.service.AuthService;
-import org.turing.addressbook.service.IAuthService;
-import org.turing.addressbook.service.IPersonaService;
-import org.turing.addressbook.service.PasswordHasher;
-import org.turing.addressbook.service.PersonaService;
-import org.turing.addressbook.ui.LoginDialog;
-import org.turing.addressbook.ui.MainFrame;
-import org.turing.addressbook.ui.StorageChooser;
+import org.turing.addressbook.service.auth.AuthService;
+import org.turing.addressbook.service.auth.IAuthService;
+import org.turing.addressbook.service.persona.IPersonaService;
+import org.turing.addressbook.service.auth.PasswordHasher;
+import org.turing.addressbook.service.persona.PersonaService;
+import org.turing.addressbook.ui.login.LoginDialog;
+import org.turing.addressbook.ui.main.MainFrame;
+import org.turing.addressbook.ui.startup.StorageChooser;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;

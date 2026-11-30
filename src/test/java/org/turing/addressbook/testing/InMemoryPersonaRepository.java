@@ -1,7 +1,7 @@
 package org.turing.addressbook.testing;
 
 import lombok.Setter;
-import org.turing.addressbook.model.Persona;
+import org.turing.addressbook.model.persona.Persona;
 import org.turing.addressbook.persistence.PersistenceException;
 import org.turing.addressbook.persistence.IPersonaRepository;
 

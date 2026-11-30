@@ -2,7 +2,7 @@ package org.turing.addressbook;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.turing.addressbook.persistence.DatabaseConfig;
+import org.turing.addressbook.persistence.jdbc.DatabaseConfig;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

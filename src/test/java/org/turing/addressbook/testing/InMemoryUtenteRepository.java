@@ -2,7 +2,7 @@ package org.turing.addressbook.testing;
 
 import lombok.Getter;
 import lombok.Setter;
-import org.turing.addressbook.model.Utente;
+import org.turing.addressbook.model.auth.Utente;
 import org.turing.addressbook.persistence.IUtenteRepository;
 import org.turing.addressbook.persistence.PersistenceException;
 

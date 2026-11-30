@@ -1,6 +1,6 @@
 package org.turing.addressbook.persistence;
 
-import org.turing.addressbook.model.Persona;
+import org.turing.addressbook.model.persona.Persona;
 
 import java.util.List;
 

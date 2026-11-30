@@ -1,6 +1,6 @@
 package org.turing.addressbook.testing;
 
-import org.turing.addressbook.persistence.IConnectionFactory;
+import org.turing.addressbook.persistence.jdbc.IConnectionFactory;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

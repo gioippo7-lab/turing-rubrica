@@ -1,6 +1,6 @@
 package org.turing.addressbook.persistence;
 
-import org.turing.addressbook.model.Utente;
+import org.turing.addressbook.model.auth.Utente;
 
 import java.util.List;
 
