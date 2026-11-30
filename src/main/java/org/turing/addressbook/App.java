@@ -1,8 +1,14 @@
 package org.turing.addressbook;
 
+import org.turing.addressbook.persistence.DatabaseConfig;
 import org.turing.addressbook.persistence.FileUtenteRepository;
 import org.turing.addressbook.persistence.FolderPersonaRepository;
+import org.turing.addressbook.persistence.IPersonaRepository;
+import org.turing.addressbook.persistence.IUtenteRepository;
+import org.turing.addressbook.persistence.JdbcPersonaRepository;
+import org.turing.addressbook.persistence.JdbcUtenteRepository;
 import org.turing.addressbook.persistence.PersistenceException;
+import org.turing.addressbook.persistence.StorageType;
 import org.turing.addressbook.service.AuthService;
 import org.turing.addressbook.service.IAuthService;
 import org.turing.addressbook.service.IPersonaService;
@@ -10,12 +16,13 @@ import org.turing.addressbook.service.PasswordHasher;
 import org.turing.addressbook.service.PersonaService;
 import org.turing.addressbook.ui.LoginDialog;
 import org.turing.addressbook.ui.MainFrame;
+import org.turing.addressbook.ui.StorageChooser;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
-import java.io.File;
+import java.util.Optional;
 
 /**
  * Punto di ingresso e "composition root" dell'applicazione: è l'unico posto
@@ -40,14 +47,26 @@ public final class App {
         setUpLookAndFeel();
         useItalianDialogButtons();
 
-        // Estensione 2: la finestra di login è l'unica mostrata all'avvio.
-        File usersFile = AppPaths.usersFile().toFile();
-        IAuthService auth = new AuthService(new FileUtenteRepository(usersFile), new PasswordHasher());
+        // Prima finestra: da dove leggere e dove salvare persone e utenti.
+        Optional<StorageType> choice = StorageChooser.ask();
+        if (choice.isEmpty()) {
+            System.exit(0); // chiusa senza scegliere
+            return;
+        }
+        Storage storage;
         try {
-            auth.ensureDefaultUser(); // primo avvio: crea admin / admin
+            storage = createStorage(choice.get());
+        } catch (PersistenceException e) { // es. credenziali_database.properties mancante
+            exitWithError(e.getMessage() + "\nLa rubrica non è stata aperta.");
+            return;
+        }
+
+        // Estensione 2: la finestra di login, mostrata da sola dopo la scelta.
+        IAuthService auth = new AuthService(storage.users(), new PasswordHasher());
+        try {
+            auth.ensureDefaultUser(); // nessun utente ancora: crea admin / admin
         } catch (PersistenceException e) {
-            exitWithError(e.getMessage() + "\n\nFile: " + usersFile.getAbsolutePath()
-                    + "\nLa rubrica non è stata aperta.");
+            exitWithError(e.getMessage() + "\n\n" + storage.usersLocation() + "\nLa rubrica non è stata aperta.");
             return;
         }
         LoginDialog login = new LoginDialog(auth);
@@ -57,29 +76,53 @@ public final class App {
             return;
         }
 
-        // Estensione 1: un file per persona nella cartella "informazioni". Per tornare al file
-        // unico informazioni.txt basta: new FilePersonaRepository(AppPaths.dataFile().toFile()).
-        File dataFolder = AppPaths.dataFolder().toFile();
-        FolderPersonaRepository repository = new FolderPersonaRepository(dataFolder);
-        IPersonaService service = new PersonaService(repository);
+        IPersonaService service = new PersonaService(storage.personas());
         try {
-            service.load(); // caricamento invisibile all'utente; cartella assente = rubrica vuota
+            service.load(); // caricamento invisibile all'utente; nessun dato = rubrica vuota
         } catch (PersistenceException e) {
             // Non si apre la finestra: il primo salvataggio sovrascriverebbe i dati illeggibili.
-            exitWithError(e.getMessage() + "\n\nCartella: " + dataFolder.getAbsolutePath()
+            exitWithError(e.getMessage() + "\n\n" + storage.personasLocation()
                     + "\nLa rubrica non è stata aperta per non sovrascrivere i dati.");
             return;
         }
 
         MainFrame frame = new MainFrame(service);
+        frame.setTitle(MainFrame.TITLE + " - " + choice.get().getLabel());
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
 
-        int ignored = repository.getIgnoredFileCount();
-        if (ignored > 0) {
-            JOptionPane.showMessageDialog(frame, ignoredFilesMessage(ignored, dataFolder.getName()),
+        if (storage.personas() instanceof FolderPersonaRepository folder && folder.getIgnoredFileCount() > 0) {
+            JOptionPane.showMessageDialog(frame,
+                    ignoredFilesMessage(folder.getIgnoredFileCount(), AppPaths.DATA_FOLDER_NAME),
                     MainFrame.TITLE, JOptionPane.WARNING_MESSAGE);
         }
+    }
+
+    /**
+     * Factory method (pattern Strategy): l'unico punto che sceglie le implementazioni concrete
+     * dei repository. Il resto dell'applicazione vede solo le interfacce.
+     *
+     * @throws PersistenceException se le credenziali del database mancano o non sono valide
+     */
+    static Storage createStorage(StorageType type) {
+        return switch (type) {
+            case FOLDER -> new Storage(
+                    new FileUtenteRepository(AppPaths.usersFile().toFile()),
+                    new FolderPersonaRepository(AppPaths.dataFolder().toFile()),
+                    "File: " + AppPaths.usersFile().toAbsolutePath(),
+                    "Cartella: " + AppPaths.dataFolder().toAbsolutePath());
+            case DATABASE -> {
+                DatabaseConfig config = DatabaseConfig.read(AppPaths.databaseCredentialsFile());
+                String location = "Database: " + config.describe();
+                yield new Storage(new JdbcUtenteRepository(config), new JdbcPersonaRepository(config),
+                        location, location);
+            }
+        };
+    }
+
+    /** I due repository scelti e dove si trovano i dati, da citare nei messaggi di errore. */
+    record Storage(IUtenteRepository users, IPersonaRepository personas,
+                   String usersLocation, String personasLocation) {
     }
 
     static String ignoredFilesMessage(int count, String folderName) {

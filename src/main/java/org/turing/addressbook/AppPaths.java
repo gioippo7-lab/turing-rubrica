@@ -2,6 +2,7 @@ package org.turing.addressbook;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.turing.addressbook.persistence.DatabaseConfig;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,6 +20,7 @@ public final class AppPaths {
     public static final String DATA_FILE_NAME = "informazioni.txt";
     public static final String DATA_FOLDER_NAME = "informazioni";
     public static final String USERS_FILE_NAME = "utenti.txt";
+    public static final String DATABASE_CREDENTIALS_FILE_NAME = DatabaseConfig.FILE_NAME;
 
     public static Path applicationDirectory() {
         return resolveApplicationDirectory(System.getProperty(DIRECTORY_PROPERTY), codeLocation(),
@@ -38,6 +40,11 @@ public final class AppPaths {
     /** Utenti che possono accedere, dell'estensione 2 (usato da {@code FileUtenteRepository}). */
     public static Path usersFile() {
         return applicationDirectory().resolve(USERS_FILE_NAME);
+    }
+
+    /** Credenziali di MySQL, dell'estensione 5 (lette da {@code DatabaseConfig}). */
+    public static Path databaseCredentialsFile() {
+        return applicationDirectory().resolve(DATABASE_CREDENTIALS_FILE_NAME);
     }
 
     /**

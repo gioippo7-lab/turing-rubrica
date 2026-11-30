@@ -2,19 +2,20 @@
 
 Progetto di Rubrica per iter di Turing.
 
-Rubrica telefonica in Java 21 + Swing, con tre estensioni facoltative della traccia:
+Rubrica telefonica in Java 21 + Swing, con quattro estensioni facoltative della traccia:
 
 - **estensione 1:** le persone sono salvate nella cartella `informazioni`, un file per persona;
 - **estensione 2:** all'avvio si entra con utente e password (finestra di login);
 - **estensione 3:** in ogni finestra i bottoni stanno in una toolbar in alto, con icone, al posto
-  della pulsantiera in basso.
-
-L'estensione 5 (MySQL via JDBC) non è implementata.
+  della pulsantiera in basso;
+- **estensione 5:** in alternativa alla cartella, persone e utenti possono stare in un database
+  MySQL (via JDBC); all'avvio si sceglie quale usare.
 
 ## Requisiti
 
 - JDK 21 (`java -version` e `javac -version` devono riportare 21)
 - Maven 3.9 o successivo (`mvn -v`)
+- Solo per l'estensione 5: MySQL 8.0 o successivo
 - IDE: plugin Lombok attivo (in IntelliJ IDEA è incluso; con Eclipse va installato da
   [projectlombok.org](https://projectlombok.org/setup/eclipse)). Da Maven non serve nulla.
 
@@ -26,14 +27,16 @@ L'estensione 5 (MySQL via JDBC) non è implementata.
 | [Hibernate Validator](https://hibernate.org/validator/) 9.2 (Jakarta Validation 3.1) | regole di validità di `Persona` tramite annotazioni (`@NotBlank`, `@Pattern`, `@Min`, `@Max`) | sì |
 | [bcrypt](https://github.com/patrickfav/bcrypt) 0.10.2 (`at.favre.lib`) | hash delle password del login con l'algoritmo bcrypt | sì |
 | [Ikonli](https://kordamp.org/ikonli/) 12.4.0 (`ikonli-swing` + `ikonli-materialdesign2-pack`) | icone vettoriali delle toolbar, dal font [Material Design Icons](https://pictogrammers.com/library/mdi/) | sì |
+| [MySQL Connector/J](https://dev.mysql.com/doc/connector-j/en/) 9.7.0 | driver JDBC di MySQL (estensione 5); la 9.x funziona con MySQL 8.0 e successivi, dalla 26.x servirebbe MySQL 8.4+ | sì |
 | JUnit 6 | test | no |
+| [H2](https://h2database.com) 2.5 | database in memoria, in modalità MySQL, per testare i repository JDBC e `schema_database.sql` senza un server | no |
 
 ## Comandi
 
 | Obiettivo | Comando |
 |---|---|
 | Compilare ed eseguire i test | `mvn verify` |
-| Creare `target/Rubrica.jar` | `mvn package` |
+| Creare `target/Rubrica.jar` e lo zip di consegna `target/Rubrica-dist.zip` | `mvn package` |
 | Avviare l'applicazione | `java -jar target/Rubrica.jar` (oppure doppio click sul jar) |
 | Avviare con i dati in un'altra cartella | `java -Drubrica.dir=C:\prova -jar target/Rubrica.jar` |
 
@@ -42,6 +45,10 @@ I test della GUI vengono saltati automaticamente se non c'è un display
 
 ## Uso
 
+- All'avvio una prima finestra chiede **dove sono i dati**: **Cartella** (cartella `informazioni`
+  e `utenti.txt`, estensioni 1 e 2) oppure **Database** (MySQL, estensione 5). La scelta vale fino
+  alla chiusura e compare nel titolo della finestra principale (`Rubrica - Cartella` /
+  `Rubrica - Database`). Chiudendo la finestra di scelta l'applicazione termina.
 - In ogni finestra i bottoni sono nella **toolbar** in alto, con testo e icona (estensione 3).
 - All'avvio compare solo la finestra di **login** (campi Utente e Password, bottone **LOGIN**;
   Invio = LOGIN).
@@ -58,25 +65,28 @@ I test della GUI vengono saltati automaticamente se non c'è un display
   (su macOS Cmd al posto di Ctrl); passando il mouse sui bottoni il tooltip le ricorda.
 - Nell'editor Invio = Salva ed Esc = Annulla; se i dati non sono validi compaiono gli errori e
   l'editor resta aperto.
-- Ogni modifica viene salvata subito nella cartella `informazioni`.
+- Ogni modifica viene salvata subito nella cartella `informazioni` o nel database, secondo la scelta iniziale.
 
 ## Struttura
 
 ```
 src/main/java/org/turing/addressbook/
-├── App.java          composition root: crea e collega gli strati, carica i dati, avvia la GUI sull'EDT
-├── AppPaths.java     posizione della cartella informazioni e di utenti.txt (accanto a Rubrica.jar)
+├── App.java          composition root: chiede l'origine dei dati, crea e collega gli strati, avvia la GUI sull'EDT
+├── AppPaths.java     posizione di informazioni, utenti.txt e credenziali_database.properties (accanto a Rubrica.jar)
 ├── constraints/      PersonaConstraints: limiti e messaggi dei vincoli
 ├── model/            Persona con le annotazioni Jakarta Validation; Utente (username + hash)
 ├── validation/       PersonaValidator: verifica i vincoli con Hibernate Validator
 ├── persistence/      IPersonaRepository; FolderPersonaRepository (cartella, usato dall'app),
 │                     FilePersonaRepository (file unico informazioni.txt, alternativa);
 │                     PersonaFormat (formato della riga), TextFiles (lettura/scrittura sicura);
-│                     IUtenteRepository + FileUtenteRepository (utenti.txt)
+│                     IUtenteRepository + FileUtenteRepository (utenti.txt);
+│                     estensione 5: JdbcPersonaRepository + JdbcUtenteRepository (MySQL),
+│                     DatabaseConfig (credenziali), StorageType (Cartella / Database)
 ├── service/          IPersonaService + PersonaService: lista persone, salvataggio, notifiche;
 │                     IAuthService + AuthService (login), PasswordHasher (hash bcrypt)
 └── ui/               IMainView + MainFrame (finestra principale), MainPresenter (logica dei bottoni),
                       PersonaTableModel (tabella), PersonaEditorDialog + PersonaForm (editor),
+                      StorageChooser (scelta Cartella / Database all'avvio),
                       ILoginView + LoginDialog (finestra di login), LoginPresenter (logica di LOGIN),
                       Toolbars (comandi come Action con icona, toolbar e scorciatoie)
 ```
@@ -135,9 +145,48 @@ admin;$2b$12$<sale e hash, 53 caratteri>
 - Un `utenti.txt` creato da una versione precedente (hash `pbkdf2_sha256$...`) non è più valido:
   va cancellato, e al prossimo avvio viene ricreato `admin` / `admin` con bcrypt.
 
+### Database MySQL (estensione 5)
+
+Scegliendo **Database** all'avvio, persone e utenti stanno nelle tabelle `persone` e `utenti` dello
+schema `turing_rubrica`. Lo schema si crea **solo** con lo script `schema_database.sql`
+(in `src/dist/`, e nello zip di consegna): l'applicazione non crea né modifica tabelle.
+
+1. Eseguire lo script sul proprio MySQL (8.0 o successivo), da terminale
+   `mysql -u root -p < schema_database.sql` oppure aprendolo in MySQL Workbench. Si può rilanciare
+   senza perdere dati: crea lo schema `turing_rubrica`, le due tabelle e l'utente `admin` / `admin`
+   (solo se non esiste già).
+2. Mettere accanto a `Rubrica.jar` il file `credenziali_database.properties` con i dati di accesso
+   (le chiavi sono quelle della traccia; `database` è facoltativa):
+
+   ```properties
+   username=root
+   password=root
+   ip-server-mysql=localhost
+   porta=3306
+   database=turing_rubrica
+   ```
+
+   Nella password il carattere `\` va scritto `\\`. Il file reale non va su git (è in `.gitignore`);
+   quello consegnato è `src/dist/credenziali_database.properties`. Per avviare dall'IDE basta una
+   copia nella cartella del progetto.
+
+- Le persone sono lette in ordine di `id`. Ogni salvataggio riscrive tutta la tabella in
+  un'unica transazione (cancella e reinserisce): o riesce tutto, o il database resta com'era.
+  Stesso contratto dei repository su file, così il resto dell'applicazione non cambia.
+- Solo `PreparedStatement` con parametri `?`: i valori inseriti dall'utente non entrano mai nel testo SQL.
+- Le password degli utenti sono hash bcrypt, come in `utenti.txt`. Se la tabella `utenti` è vuota,
+  al primo avvio viene creato `admin` / `admin`.
+- Se la connessione non riesce (server spento, credenziali errate, schema mancante, file delle
+  credenziali assente) compare un messaggio che dice cosa controllare e la rubrica non si apre.
+  Il collegamento rinuncia dopo 5 secondi.
+- La password del database non compare mai nei messaggi né nei log.
+- Cartella e database sono indipendenti: scegliendo l'uno non si importano i dati dell'altro.
+
 ## Consegna
 
-1. `mvn clean package` → `target/Rubrica.jar` (contiene già tutte le librerie: Hibernate Validator, bcrypt, Ikonli; basta una JVM).
+1. `mvn clean package` → `target/Rubrica.jar` (contiene già tutte le librerie: Hibernate Validator, bcrypt, Ikonli,
+   driver MySQL; basta una JVM) e `target/Rubrica-dist.zip`, lo zip da consegnare per l'estensione 5 con
+   `Rubrica.jar`, `schema_database.sql` e `credenziali_database.properties`.
 2. Copiare `Rubrica.jar` in una cartella qualsiasi: la cartella `informazioni` verrà creata lì accanto.
 3. Sul computer di destinazione serve **Java 21 o successivo** (`java -version`). Con una versione
    precedente il jar non parte (`UnsupportedClassVersionError`).
@@ -148,6 +197,10 @@ Checklist manuale con il doppio click su `Rubrica.jar` (non dall'IDE):
 
 | # | Prova | Atteso |
 |---|---|---|
+| E5 | avvio | prima finestra con la scelta Cartella / Database; chiudendola l'applicazione termina |
+| E5 | Database, con `schema_database.sql` eseguito e credenziali giuste | login con `admin` / `admin`, titolo `Rubrica - Database`; Nuovo, Modifica ed Elimina si vedono nella tabella `persone` |
+| E5 | Database, con MySQL spento o password errata nelle credenziali | messaggio che dice cosa controllare, la rubrica non si apre |
+| E5 | Database, chiudo e riapro | i dati sono ancora tutti lì |
 | E2 | primo avvio | si apre solo la finestra di login; `utenti.txt` creato con `admin` e l'hash (non la password) |
 | E2 | login con password sbagliata | `Login errato`, password cancellata, la finestra principale non si apre |
 | E2 | chiudo la finestra di login | l'applicazione termina |
