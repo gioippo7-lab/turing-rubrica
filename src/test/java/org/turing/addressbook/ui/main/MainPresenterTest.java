@@ -87,7 +87,7 @@ class MainPresenterTest {
     void assignmentCase1_newPersonaIsAddedAndSaved() {
         addThroughNewButton(STEVE);
 
-        assertEquals(List.of(new Persona()), view.editorOpenedWith, "l'editor deve aprirsi con tutti i campi vuoti");
+        assertEquals(List.of(Persona.empty()), view.editorOpenedWith, "l'editor deve aprirsi con tutti i campi vuoti");
         assertEquals(List.of(STEVE), service.getAll());
         assertEquals(List.of(STEVE), repository.getStored());
         assertTrue(view.warnings.isEmpty() && view.errors.isEmpty());

@@ -35,25 +35,25 @@ public final class PersonaService implements IPersonaService {
     public void load() {
         List<Persona> loaded = repository.loadAll();
         personas.clear();
-        loaded.forEach(p -> personas.add(p.copy()));
+        personas.addAll(loaded);
         notifyListeners();
     }
 
     @Override
     public Persona get(int index) {
-        return personas.get(index).copy();
+        return personas.get(index); // Persona è immutabile: nessuna copia
     }
 
     @Override
     public List<Persona> getAll() {
-        return personas.stream().map(Persona::copy).toList();
+        return List.copyOf(personas);
     }
 
     @Override
     public void add(@NonNull Persona persona) {
         validate(persona);
         List<Persona> updated = new ArrayList<>(personas);
-        updated.add(persona.copy());
+        updated.add(persona);
         saveAndApply(updated);
     }
 
@@ -62,7 +62,7 @@ public final class PersonaService implements IPersonaService {
         Objects.checkIndex(index, personas.size());
         validate(persona);
         List<Persona> updated = new ArrayList<>(personas);
-        updated.set(index, persona.copy());
+        updated.set(index, persona);
         saveAndApply(updated);
     }
 

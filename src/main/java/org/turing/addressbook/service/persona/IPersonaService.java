@@ -9,7 +9,8 @@ import java.util.List;
  * Operazioni della rubrica viste dall'interfaccia grafica: elenco delle persone,
  * creazione, modifica ed eliminazione, con salvataggio dopo ogni modifica.
  * <p>
- * Le persone entrano ed escono sempre come copie: modificarle non altera la rubrica.
+ * Le persone sono immutabili: chi le riceve non può alterare la rubrica, solo chiedere
+ * di sostituirle con {@link #update(int, Persona)}.
  * Chi si registra con {@link #addChangeListener(Runnable)} viene avvisato dopo ogni
  * caricamento o modifica riuscita (pattern Observer).
  */
@@ -48,7 +49,7 @@ public interface IPersonaService {
     void delete(int index);
 
     /**
-     * @return una copia della persona in posizione {@code index}
+     * @return la persona in posizione {@code index}
      * @throws IndexOutOfBoundsException se l'indice non esiste
      */
     Persona get(int index);
@@ -56,7 +57,7 @@ public interface IPersonaService {
     /** @return il numero di persone in rubrica */
     int size();
 
-    /** @return copie delle persone, nell'ordine della rubrica, in una lista non modificabile */
+    /** @return le persone, nell'ordine della rubrica, in una lista non modificabile */
     List<Persona> getAll();
 
     /** Registra chi va avvisato dopo ogni caricamento o modifica riuscita. */

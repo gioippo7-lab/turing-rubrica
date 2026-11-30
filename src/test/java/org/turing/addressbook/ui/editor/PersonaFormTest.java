@@ -26,7 +26,7 @@ class PersonaFormTest {
 
     @Test
     void newPersonaShowsAllFieldsEmpty() {
-        PersonaForm form = new PersonaForm(new Persona());
+        PersonaForm form = new PersonaForm(Persona.empty());
 
         assertEquals("", form.getFirstNameField().getText());
         assertEquals("", form.getLastNameField().getText());
@@ -53,14 +53,14 @@ class PersonaFormTest {
 
     @Test
     void hasLabelledRowsForEveryField() {
-        PersonaForm form = new PersonaForm(new Persona());
+        PersonaForm form = new PersonaForm(Persona.empty());
 
         assertEquals(List.of("Nome:", "Cognome:", "Indirizzo:", "Telefono:", "Età:"), form.labelTexts());
     }
 
     @Test
     void readsValidDataTrimmingSpaces() {
-        PersonaForm form = new PersonaForm(new Persona());
+        PersonaForm form = new PersonaForm(Persona.empty());
         fill(form, " Steve ", "Jobs ", " via Cupertino 13", "0612344", " 56 ");
 
         PersonaForm.Result result = form.read();
@@ -81,7 +81,7 @@ class PersonaFormTest {
     @Test
     void emptyOrNonNumericAgeIsAnError() {
         for (String age : List.of("", "   ", "trenta", "30.5", "99999999999")) {
-            PersonaForm form = new PersonaForm(new Persona());
+            PersonaForm form = new PersonaForm(Persona.empty());
             fill(form, "Mario", "Rossi", "", "", age);
 
             PersonaForm.Result result = form.read();
@@ -94,7 +94,7 @@ class PersonaFormTest {
 
     @Test
     void ageOutOfRangeIsAnError() {
-        PersonaForm form = new PersonaForm(new Persona());
+        PersonaForm form = new PersonaForm(Persona.empty());
         fill(form, "Mario", "Rossi", "", "", "200");
 
         assertEquals(List.of(PersonaConstraints.AGE_OUT_OF_RANGE), form.read().errors());
@@ -102,7 +102,7 @@ class PersonaFormTest {
 
     @Test
     void allProblemsAreReportedTogetherInFieldOrder() {
-        PersonaForm form = new PersonaForm(new Persona());
+        PersonaForm form = new PersonaForm(Persona.empty());
         fill(form, "", "Rossi", "via;Roma", "", "abc");
 
         assertEquals(List.of(
@@ -113,7 +113,7 @@ class PersonaFormTest {
 
     @Test
     void componentsHaveNamesForTests() {
-        PersonaForm form = new PersonaForm(new Persona());
+        PersonaForm form = new PersonaForm(Persona.empty());
 
         assertEquals("firstNameField", form.getFirstNameField().getName());
         assertEquals("lastNameField", form.getLastNameField().getName());

@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * Test double di {@link IPersonaRepository}: tiene i dati in memoria, registra ogni salvataggio
  * e, a richiesta, simula un errore di lettura o di scrittura (disco pieno, file bloccato...).
- * Conserva sempre copie, così i test vedono esattamente cosa è stato "scritto".
+ * Conserva liste non modificabili, così i test vedono esattamente cosa è stato "scritto".
  */
 public final class InMemoryPersonaRepository implements IPersonaRepository {
 
@@ -27,7 +27,7 @@ public final class InMemoryPersonaRepository implements IPersonaRepository {
     private boolean failOnSave;
 
     public InMemoryPersonaRepository(Persona... initial) {
-        stored = deepCopy(List.of(initial));
+        stored = List.of(initial);
     }
 
     @Override
@@ -40,7 +40,7 @@ public final class InMemoryPersonaRepository implements IPersonaRepository {
         if (failOnLoad) {
             throw new PersistenceException(LOAD_FAILURE);
         }
-        return deepCopy(stored);
+        return new ArrayList<>(stored);
     }
 
     @Override
@@ -48,25 +48,21 @@ public final class InMemoryPersonaRepository implements IPersonaRepository {
         if (failOnSave) {
             throw new PersistenceException(SAVE_FAILURE);
         }
-        stored = deepCopy(personas);
-        saves.add(deepCopy(personas));
+        stored = List.copyOf(personas);
+        saves.add(stored);
     }
 
     /** Contenuto attuale, come se fosse il file su disco. */
     public List<Persona> getStored() {
-        return deepCopy(stored);
+        return stored;
     }
 
     /** Ogni lista passata a {@link #saveAll}, in ordine. */
     public List<List<Persona>> getSaves() {
-        return saves.stream().map(InMemoryPersonaRepository::deepCopy).toList();
+        return List.copyOf(saves);
     }
 
     public int getSaveCount() {
         return saves.size();
-    }
-
-    private static List<Persona> deepCopy(List<Persona> personas) {
-        return new ArrayList<>(personas.stream().map(Persona::copy).toList());
     }
 }

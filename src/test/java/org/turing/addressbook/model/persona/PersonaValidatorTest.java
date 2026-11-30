@@ -39,14 +39,13 @@ class PersonaValidatorTest {
 
     @Test
     void newEmptyPersonaRequiresNameAndSurname() {
-        assertEquals(List.of(FIRST_NAME_REQUIRED, LAST_NAME_REQUIRED), PersonaValidator.validate(new Persona()));
+        assertEquals(List.of(FIRST_NAME_REQUIRED, LAST_NAME_REQUIRED), PersonaValidator.validate(Persona.empty()));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", " ", "   \t"})
     void blankNomeIsRejected(String nome) {
-        Persona p = valid();
-        p.setNome(nome);
+        Persona p = valid().withNome(nome);
 
         assertEquals(List.of(FIRST_NAME_REQUIRED), PersonaValidator.validate(p));
     }
@@ -54,8 +53,7 @@ class PersonaValidatorTest {
     @ParameterizedTest
     @ValueSource(strings = {"", " ", "   \t"})
     void blankCognomeIsRejected(String cognome) {
-        Persona p = valid();
-        p.setCognome(cognome);
+        Persona p = valid().withCognome(cognome);
 
         assertEquals(List.of(LAST_NAME_REQUIRED), PersonaValidator.validate(p));
     }
@@ -71,8 +69,7 @@ class PersonaValidatorTest {
     @ParameterizedTest
     @ValueSource(ints = {MIN_AGE, 1, 99, MAX_AGE})
     void ageWithinRangeIsAccepted(int eta) {
-        Persona p = valid();
-        p.setEta(eta);
+        Persona p = valid().withEta(eta);
 
         assertTrue(PersonaValidator.validate(p).isEmpty());
     }
@@ -80,8 +77,7 @@ class PersonaValidatorTest {
     @ParameterizedTest
     @ValueSource(ints = {Integer.MIN_VALUE, -1, 151, Integer.MAX_VALUE})
     void ageOutOfRangeIsRejected(int eta) {
-        Persona p = valid();
-        p.setEta(eta);
+        Persona p = valid().withEta(eta);
 
         assertEquals(List.of(AGE_OUT_OF_RANGE), PersonaValidator.validate(p));
     }
@@ -89,8 +85,7 @@ class PersonaValidatorTest {
     @ParameterizedTest
     @ValueSource(strings = {"via Roma; 1", "via Roma\n1", "via Roma\r1", ";", "via;Roma;\n1"})
     void separatorAndLineBreaksAreRejected(String indirizzo) {
-        Persona p = valid();
-        p.setIndirizzo(indirizzo);
+        Persona p = valid().withIndirizzo(indirizzo);
 
         assertEquals(List.of(ADDRESS_FORBIDDEN_CHARACTERS), PersonaValidator.validate(p));
     }

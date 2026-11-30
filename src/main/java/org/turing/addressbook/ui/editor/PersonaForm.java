@@ -64,8 +64,8 @@ final class PersonaForm extends JPanel {
         lastNameField.setText(initial.getCognome());
         addressField.setText(initial.getIndirizzo());
         phoneField.setText(initial.getTelefono());
-        // Una persona nuova ha età 0: il campo resta vuoto invece di proporre uno "0".
-        ageField.setText(initial.equals(new Persona()) ? "" : String.valueOf(initial.getEta()));
+        // Per Nuovo l'età resta vuota invece di proporre uno "0".
+        ageField.setText(initial.isEmpty() ? "" : String.valueOf(initial.getEta()));
     }
 
     /** Legge i campi (togliendo gli spazi ai lati) e restituisce tutti gli errori insieme, nell'ordine dei campi. */

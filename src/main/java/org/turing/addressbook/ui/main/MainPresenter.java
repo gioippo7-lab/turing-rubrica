@@ -24,7 +24,7 @@ public final class MainPresenter {
 
     /** Nuovo: editor con tutti i campi vuoti; con Salva la persona viene aggiunta e salvata. */
     public void create() {
-        view.openEditor(new Persona()).ifPresent(p -> run(() -> service.add(p)));
+        view.openEditor(Persona.empty()).ifPresent(p -> run(() -> service.add(p)));
     }
 
     /** Modifica: richiede una selezione; l'editor si apre con i dati della persona selezionata. */

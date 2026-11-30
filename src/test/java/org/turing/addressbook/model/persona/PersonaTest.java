@@ -3,8 +3,9 @@ package org.turing.addressbook.model.persona;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PersonaTest {
 
@@ -13,14 +14,24 @@ class PersonaTest {
     }
 
     @Test
-    void emptyConstructorCreatesBlankPersona() {
-        Persona p = new Persona();
+    void emptyPersonaHasNoData() {
+        Persona p = Persona.empty();
 
         assertEquals("", p.getNome());
         assertEquals("", p.getCognome());
         assertEquals("", p.getIndirizzo());
         assertEquals("", p.getTelefono());
         assertEquals(0, p.getEta());
+        assertTrue(p.isEmpty());
+        assertTrue(new Persona("", "", "", "", 0).isEmpty());
+    }
+
+    @Test
+    void personaWithAnyDataIsNotEmpty() {
+        assertFalse(steveJobs().isEmpty());
+        assertFalse(Persona.empty().withNome("A").isEmpty());
+        assertFalse(Persona.empty().withTelefono("1").isEmpty());
+        assertFalse(Persona.empty().withEta(1).isEmpty());
     }
 
     @Test
@@ -35,29 +46,16 @@ class PersonaTest {
     }
 
     @Test
-    void settersUpdateFields() {
-        Persona p = new Persona();
-        p.setNome("Ada");
-        p.setCognome("Lovelace");
-        p.setIndirizzo("St James's Square");
-        p.setTelefono("123");
-        p.setEta(36);
-
-        assertEquals(new Persona("Ada", "Lovelace", "St James's Square", "123", 36), p);
-    }
-
-    @Test
-    void copyIsEqualButIndependent() {
+    void withCreatesAChangedPersonaAndLeavesTheOriginalAlone() {
         Persona original = steveJobs();
-        Persona copy = original.copy();
 
-        assertEquals(original, copy);
-        assertNotSame(original, copy);
+        Persona changed = original.withTelefono("999").withEta(57);
 
-        copy.setTelefono("999");
-        copy.setEta(57);
-        assertEquals("0612344", original.getTelefono());
-        assertEquals(56, original.getEta());
+        assertEquals(new Persona("Steve", "Jobs", "via Cupertino 13", "999", 57), changed);
+        assertEquals(steveJobs(), original);
+        assertEquals(new Persona("Ada", "Lovelace", "St James's Square", "123", 36), Persona.empty()
+                .withNome("Ada").withCognome("Lovelace").withIndirizzo("St James's Square").withTelefono("123").withEta(36));
+        assertTrue(Persona.empty().isEmpty(), "empty() non cambia");
     }
 
     @Test

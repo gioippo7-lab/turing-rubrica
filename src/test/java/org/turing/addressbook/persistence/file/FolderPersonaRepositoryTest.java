@@ -219,7 +219,7 @@ class FolderPersonaRepositoryTest {
     void homonymsGetSeparateFiles() throws IOException {
         Persona rossi = new Persona("Mario", "Rossi", "via Roma 1", "111", 30);
         Persona otherRossi = new Persona("Mario", "Rossi", "via Milano 2", "222", 45);
-        Persona identicalRossi = rossi.copy();
+        Persona identicalRossi = new Persona("Mario", "Rossi", "via Roma 1", "111", 30);
 
         repository.saveAll(List.of(rossi, otherRossi, identicalRossi));
 
@@ -314,8 +314,7 @@ class FolderPersonaRepositoryTest {
         reopened.load();
         assertEquals(List.of(STEVE, BABBAGE), reopened.getAll());
 
-        Persona changed = BABBAGE.copy();
-        changed.setTelefono("999");
+        Persona changed = BABBAGE.withTelefono("999");
         reopened.update(1, changed);
 
         IPersonaService third = new PersonaService(new FolderPersonaRepository(folder.toFile()));

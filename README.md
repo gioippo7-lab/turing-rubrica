@@ -23,7 +23,7 @@ Rubrica telefonica in Java 21 + Swing, con quattro estensioni facoltative della 
 
 | Libreria | Uso | Nel jar? |
 |---|---|---|
-| [Lombok](https://projectlombok.org) 1.18.48 | getter, setter, costruttori, `equals`/`hashCode`/`toString` generati a compilazione | no (`provided`) |
+| [Lombok](https://projectlombok.org) 1.18.48 | getter, costruttori, `equals`/`hashCode`/`toString` e i metodi `with...` di `Persona` (immutabile) generati a compilazione | no (`provided`) |
 | [Hibernate Validator](https://hibernate.org/validator/) 9.2 (Jakarta Validation 3.1) | regole di validità di `Persona` tramite annotazioni (`@NotBlank`, `@Pattern`, `@Min`, `@Max`) | sì |
 | [bcrypt](https://github.com/patrickfav/bcrypt) 0.10.2 (`at.favre.lib`) | hash delle password del login con l'algoritmo bcrypt | sì |
 | [Ikonli](https://kordamp.org/ikonli/) 12.4.0 (`ikonli-swing` + `ikonli-materialdesign2-pack`) | icone vettoriali delle toolbar, dal font [Material Design Icons](https://pictogrammers.com/library/mdi/) | sì |
@@ -77,8 +77,9 @@ src/main/java/org/turing/addressbook/
 │                     accanto a Rubrica.jar), Storage (sceglie i repository concreti per Cartella o
 │                     Database), UiDefaults (aspetto grafico e bottoni Sì/No in italiano)
 ├── model/
-│   ├── persona/      Persona con le annotazioni Jakarta Validation, PersonaConstraints (limiti e
-│   │                 messaggi dei vincoli), PersonaValidator (li verifica con Hibernate Validator)
+│   ├── persona/      Persona (immutabile) con le annotazioni Jakarta Validation,
+│   │                 PersonaConstraints (limiti e messaggi dei vincoli),
+│   │                 PersonaValidator (li verifica con Hibernate Validator)
 │   └── auth/         Utente (username + hash della password)
 ├── persistence/      il contratto: IPersonaRepository, IUtenteRepository (con describeLocation per i
 │   │                 messaggi e getLoadWarning per i file ignorati), PersistenceException

@@ -9,7 +9,6 @@ import org.turing.addressbook.testing.InMemoryPersonaRepository;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -124,16 +123,6 @@ class PersonaServiceTest {
     }
 
     @Test
-    void changingPersonaAfterAddDoesNotAlterAddressBook() {
-        Persona input = BILL.copy();
-        service.add(input);
-
-        input.setTelefono("000");
-
-        assertEquals("06688989", service.get(0).getTelefono());
-    }
-
-    @Test
     void nullPersonaIsAProgrammingError() {
         assertThrows(NullPointerException.class, () -> service.add(null));
         assertThrows(NullPointerException.class, () -> service.update(0, null));
@@ -229,15 +218,12 @@ class PersonaServiceTest {
     // --- incapsulamento ----------------------------------------------------------------------
 
     @Test
-    void getReturnsACopy() {
-        startWith(STEVE);
+    void getReturnsThePersonaAtTheIndex() {
+        startWith(STEVE, BILL);
 
-        Persona p = service.get(0);
-        assertEquals(STEVE, p);
-        assertNotSame(service.get(0), p);
-
-        p.setNome("Modificato");
-        assertEquals("Steve", service.get(0).getNome());
+        assertEquals(STEVE, service.get(0));
+        assertEquals(BILL, service.get(1));
+        assertThrows(IndexOutOfBoundsException.class, () -> service.get(2));
     }
 
     @Test
@@ -247,9 +233,7 @@ class PersonaServiceTest {
         List<Persona> personas = service.getAll();
         assertThrows(UnsupportedOperationException.class, () -> personas.add(BILL));
         assertThrows(UnsupportedOperationException.class, () -> personas.remove(0));
-
-        personas.get(0).setNome("Modificato");
-        assertEquals("Steve", service.get(0).getNome());
+        assertEquals(List.of(STEVE), service.getAll());
     }
 
     @Test
