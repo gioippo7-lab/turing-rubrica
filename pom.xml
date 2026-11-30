@@ -12,11 +12,13 @@
     <description>Rubrica telefonica Java Swing con persistenza su file o su MySQL</description>
 
     <properties>
-        <!-- Versione Java del bytecode: deve essere <= della JVM installata sul PC di chi prova Rubrica.jar -->
-        <maven.compiler.release>21</maven.compiler.release>
+        <!-- Versione Java del bytecode: Rubrica.jar gira con Java 17 e successivi (21, 25, ...) -->
+        <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <main.class>org.turing.addressbook.App</main.class>
+        <!-- Launcher controlla la versione di Java e poi avvia App -->
+        <main.class>org.turing.addressbook.Launcher</main.class>
+        <launcher.source>org/turing/addressbook/Launcher.java</launcher.source>
 
         <lombok.version>1.18.48</lombok.version>
         <hibernate-validator.version>9.2.0.Final</hibernate-validator.version>
@@ -112,11 +114,48 @@
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
+                <executions>
+                    <!-- Tutta l'applicazione per Java 17, tranne Launcher -->
+                    <execution>
+                        <id>default-compile</id>
+                        <configuration>
+                            <excludes>
+                                <exclude>${launcher.source}</exclude>
+                            </excludes>
+                        </configuration>
+                    </execution>
+                    <!-- Launcher per Java 8: così anche una Java vecchia lo avvia e mostra il messaggio
+                         "Rubrica richiede Java 17 o successivo" invece di non fare nulla -->
+                    <execution>
+                        <id>compile-launcher</id>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>compile</goal>
+                        </goals>
+                        <configuration>
+                            <release>8</release>
+                            <proc>none</proc>
+                            <includes>
+                                <include>${launcher.source}</include>
+                            </includes>
+                            <compilerArgs>
+                                <!-- javac avvisa che il target 8 è obsoleto: qui è voluto -->
+                                <arg>-Xlint:-options</arg>
+                            </compilerArgs>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.6</version>
+                <configuration>
+                    <systemPropertyVariables>
+                        <!-- solo la build Maven compila Launcher per Java 8: LauncherTest lo verifica qui -->
+                        <rubrica.maven.build>true</rubrica.maven.build>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

@@ -2,7 +2,7 @@
 
 Progetto di Rubrica per iter di Turing.
 
-Rubrica telefonica in Java 21 + Swing, con quattro estensioni facoltative della traccia:
+Rubrica telefonica in Java (17 o successivo) + Swing, con quattro estensioni facoltative della traccia:
 
 - **estensione 1:** le persone sono salvate nella cartella `informazioni`, un file per persona;
 - **estensione 2:** all'avvio si entra con utente e password (finestra di login);
@@ -13,7 +13,8 @@ Rubrica telefonica in Java 21 + Swing, con quattro estensioni facoltative della 
 
 ## Requisiti
 
-- JDK 21 (`java -version` e `javac -version` devono riportare 21)
+- JDK 17 o successivo (`java -version` e `javac -version` devono riportare almeno 17). Anche compilando
+  con una JDK più recente, il bytecode resta per Java 17 (`maven.compiler.release`).
 - Maven 3.9 o successivo (`mvn -v`)
 - Solo per l'estensione 5: MySQL 8.0 o successivo
 - IDE: plugin Lombok attivo (in IntelliJ IDEA è incluso; con Eclipse va installato da
@@ -71,6 +72,8 @@ I test della GUI vengono saltati automaticamente se non c'è un display
 
 ```
 src/main/java/org/turing/addressbook/
+├── Launcher.java     punto di ingresso del jar, compilato per Java 8: se la Java installata è più
+│                     vecchia della 17 mostra un messaggio d'errore, altrimenti avvia App
 ├── App.java          composition root: ordine dell'avvio (scelta dei dati → login → finestra principale)
 │                     e collegamento degli strati, sull'EDT
 ├── bootstrap/        AppPaths (posizione di informazioni, utenti.txt e credenziali_database.properties,
@@ -200,8 +203,9 @@ schema `turing_rubrica`. Lo schema si crea **solo** con lo script `schema_databa
    driver MySQL; basta una JVM) e `target/Rubrica-dist.zip`, lo zip da consegnare per l'estensione 5 con
    `Rubrica.jar`, `schema_database.sql` e `credenziali_database.properties`.
 2. Copiare `Rubrica.jar` in una cartella qualsiasi: la cartella `informazioni` verrà creata lì accanto.
-3. Sul computer di destinazione serve **Java 21 o successivo** (`java -version`). Con una versione
-   precedente il jar non parte (`UnsupportedClassVersionError`).
+3. Sul computer di destinazione serve **Java 17 o successivo** (`java -version`); va bene anche 21 o 25.
+   Con una Java più vecchia (anche la 8) compare il messaggio "Rubrica richiede Java 17 o successivo",
+   con la versione trovata e la sua cartella, e l'applicazione si chiude.
 4. Se il doppio click non apre nulla, il file `.jar` non è associato a Java: avviare con
    `java -jar Rubrica.jar` oppure riassociare i `.jar` a `javaw.exe`.
 
@@ -229,4 +233,4 @@ Checklist manuale con il doppio click su `Rubrica.jar` (non dall'IDE):
 | 4 | chiudo e riapro | i dati sono ancora tutti lì |
 | 5 | apro la cartella `informazioni` | un `PersonaN.txt` per persona, nell'ordine della tabella, con `nome;cognome;indirizzo;telefono;eta` |
 | E1 | due omonimi, poi elimino il primo | due file distinti; dopo l'eliminazione resta solo `Persona1.txt` |
-| 6 | stessa prova su un altro computer con Java ≥ 21 | tutto come sopra |
+| 6 | stessa prova su un altro computer con Java ≥ 17 | tutto come sopra |
