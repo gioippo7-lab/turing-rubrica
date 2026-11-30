@@ -4,7 +4,7 @@ import org.turing.addressbook.model.auth.Utente;
 
 import java.util.List;
 
-/** Estensione 2: dove sono salvati gli utenti che possono accedere (pattern Repository). */
+/** Dove sono salvati gli utenti che possono accedere (pattern Repository). */
 public interface IUtenteRepository {
 
     /** Tutti gli utenti salvati; lista vuota se non ce n'è ancora nessuno. */

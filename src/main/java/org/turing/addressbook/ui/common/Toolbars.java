@@ -17,8 +17,8 @@ import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 
 /**
- * Estensione 3: i comandi delle finestre come {@link Action} (pattern Command), con nome, icona e
- * tooltip, mostrati in una {@link JToolBar} in cima alla finestra al posto della pulsantiera in basso.
+ * I comandi delle finestre come {@link Action} (pattern Command), con nome, icona e tooltip,
+ * mostrati in una {@link JToolBar} in cima alla finestra.
  * La stessa Action può essere legata anche a una scorciatoia da tastiera.
  * <p>
  * Le icone sono vettoriali (font Material Design Icons tramite la libreria Ikonli): restano nitide a

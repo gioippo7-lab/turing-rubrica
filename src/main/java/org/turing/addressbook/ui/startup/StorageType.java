@@ -8,10 +8,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum StorageType {
 
-    /** Estensioni 1 e 2: cartella {@code informazioni} (un file per persona) e {@code utenti.txt}. */
+    /** Cartella {@code informazioni} (un file per persona) e file {@code utenti.txt}. */
     FOLDER("Cartella"),
 
-    /** Estensione 5: tabelle {@code persone} e {@code utenti} di MySQL. */
+    /** Tabelle {@code persone} e {@code utenti} di MySQL. */
     DATABASE("Database");
 
     /** Nome mostrato all'utente. */

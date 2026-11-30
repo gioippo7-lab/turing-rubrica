@@ -18,8 +18,8 @@ import java.awt.event.KeyEvent;
 import java.util.Optional;
 
 /**
- * La finestra "editor-persona" della traccia: il modulo con i cinque campi e, nella toolbar in alto
- * (estensione 3), i bottoni Salva (salva e chiude) e Annulla (chiude senza salvare). È modale e si apre sopra la
+ * La finestra di modifica di una persona: il modulo con i cinque campi e, nella toolbar in alto,
+ * i bottoni Salva (salva e chiude) e Annulla (chiude senza salvare). È modale e si apre sopra la
  * finestra principale: {@code setVisible(true)} ritorna solo quando l'utente la chiude,
  * poi {@link #getResult()} dice cosa ha scelto. Invio = Salva, Esc = Annulla.
  */

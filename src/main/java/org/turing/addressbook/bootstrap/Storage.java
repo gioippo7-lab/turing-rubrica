@@ -29,13 +29,13 @@ public record Storage(@NonNull IUtenteRepository users, @NonNull IPersonaReposit
         };
     }
 
-    /** Estensioni 1 e 2: cartella {@code informazioni} e {@code utenti.txt} accanto al jar. */
+    /** Su file: cartella {@code informazioni} e {@code utenti.txt} accanto al jar. */
     public static Storage folder(@NonNull AppPaths paths) {
         return new Storage(new FileUtenteRepository(paths.usersFile().toFile()),
                 new FolderPersonaRepository(paths.dataFolder().toFile()));
     }
 
-    /** Estensione 5: tabelle {@code utenti} e {@code persone} di MySQL. */
+    /** Su database: tabelle {@code utenti} e {@code persone} di MySQL. */
     public static Storage database(@NonNull DatabaseConfig config) {
         return new Storage(new JdbcUtenteRepository(config), new JdbcPersonaRepository(config));
     }

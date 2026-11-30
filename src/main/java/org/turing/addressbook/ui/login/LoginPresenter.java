@@ -13,7 +13,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public final class LoginPresenter {
 
-    /** Testo esatto richiesto dalla traccia. */
+    /** Messaggio per username o password sbagliati. */
     public static final String LOGIN_FAILED = "Login errato";
 
     @NonNull

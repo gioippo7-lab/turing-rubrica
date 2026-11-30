@@ -33,7 +33,7 @@ class DatabaseConfigTest {
     }
 
     @Test
-    void readsTheKeysOfTheAssignment() {
+    void readsTheDocumentedKeys() {
         assertEquals(new DatabaseConfig("localhost", 3307, "rubrica_prova", "root", "segreta"),
                 DatabaseConfig.from(complete()));
     }

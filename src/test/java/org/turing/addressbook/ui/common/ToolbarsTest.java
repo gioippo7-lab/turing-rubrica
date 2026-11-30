@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Estensione 3: comandi come Action con icona, bottoni con testo e icona, toolbar fisse. */
+/** Comandi come Action con icona, bottoni con testo e icona, toolbar fisse. */
 class ToolbarsTest {
 
     private final AtomicInteger runs = new AtomicInteger();

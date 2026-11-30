@@ -252,10 +252,10 @@ class PersonaServiceTest {
         assertThrows(NullPointerException.class, () -> new PersonaService(null));
     }
 
-    // --- caso di test 3 della traccia --------------------------------------------------------
+    // --- sequenza completa -------------------------------------------------------------------
 
     @Test
-    void assignmentCase3_deleteTheMiddleOneThenEditTheLast() {
+    void deleteTheMiddleOneThenEditTheLast() {
         Persona a = new Persona("A", "Uno", "", "1", 1);
         Persona b = new Persona("B", "Due", "", "2", 2);
         Persona c = new Persona("C", "Tre", "", "3", 3);

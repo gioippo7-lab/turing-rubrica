@@ -19,7 +19,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Estensione 1: una cartella ({@code informazioni}) con un file per persona, {@code Persona1.txt},
+ * Persistenza in una cartella ({@code informazioni}) con un file per persona, {@code Persona1.txt},
  * {@code Persona2.txt}, ... Ogni file contiene una riga nel formato di {@link PersonaFormat}.
  * <p>
  * Il nome del file dipende solo dalla posizione nella rubrica, non da nome e cognome: così due

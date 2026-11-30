@@ -15,9 +15,8 @@ import java.util.Scanner;
 
 /**
  * Persistenza su un unico file di testo ({@code informazioni.txt}), una persona per riga,
- * con {@link Scanner}, {@link PrintStream} e {@link File} come richiesto dalla traccia.
- * L'applicazione usa {@link FolderPersonaRepository} (estensione 1); questa implementazione
- * resta disponibile come alternativa.
+ * letto con {@link Scanner} e scritto con {@link PrintStream}. L'applicazione usa
+ * {@link FolderPersonaRepository}; questa implementazione resta disponibile come alternativa.
  */
 @RequiredArgsConstructor
 public final class FilePersonaRepository implements IPersonaRepository {
@@ -34,7 +33,7 @@ public final class FilePersonaRepository implements IPersonaRepository {
         List<Persona> personas = new ArrayList<>();
         ignoredEntryCount = 0;
         if (!file.exists()) {
-            return personas; // requisito: se il file non esiste non succede nulla
+            return personas; // file assente: rubrica vuota, nessun errore
         }
         for (String line : TextFiles.readLines(file)) {
             if (line.isBlank()) {

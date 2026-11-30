@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-/** Estensione 5: esegue più istruzioni SQL come un'unica transazione, tutto o niente. */
+/** Esegue più istruzioni SQL come un'unica transazione, tutto o niente. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class Transactions {
 

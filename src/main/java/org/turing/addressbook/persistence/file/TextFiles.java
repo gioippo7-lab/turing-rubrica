@@ -16,8 +16,8 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Lettura e scrittura dei file di testo dei repository, con {@link Scanner}, {@link PrintStream}
- * e {@link File} come richiesto dalla traccia. Sempre in UTF-8, senza perdere dati in silenzio.
+ * Lettura e scrittura dei file di testo dei repository, con {@link Scanner} e {@link PrintStream}.
+ * Sempre in UTF-8, senza perdere dati in silenzio.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class TextFiles {

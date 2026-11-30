@@ -7,7 +7,7 @@ import org.turing.addressbook.persistence.PersistenceException;
 import java.sql.SQLException;
 
 /**
- * Estensione 5: trasforma gli errori JDBC in {@link PersistenceException} con un messaggio in
+ * Trasforma gli errori JDBC in {@link PersistenceException} con un messaggio in
  * italiano che dice all'utente cosa controllare. I casi frequenti si riconoscono dal codice
  * SQLSTATE standard o dal codice di errore di MySQL.
  */

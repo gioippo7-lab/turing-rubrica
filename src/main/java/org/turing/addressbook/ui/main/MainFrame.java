@@ -29,7 +29,7 @@ import java.util.Optional;
 
 /**
  * Finestra principale: la tabella delle persone (Nome, Cognome, Telefono) al centro e, in alto,
- * la toolbar con Nuovo / Modifica / Elimina (estensione 3, al posto dei bottoni in basso).
+ * la toolbar con Nuovo / Modifica / Elimina.
  * Il doppio click su una riga equivale a selezionarla e premere Modifica; scorciatoie:
  * Ctrl+N = Nuovo, Ctrl+E = Modifica, Canc = Elimina (Cmd al posto di Ctrl su macOS).
  * È una "vista umile": toolbar, scorciatoie e doppio click delegano a {@link MainPresenter},

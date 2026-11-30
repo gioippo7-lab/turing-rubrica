@@ -9,7 +9,7 @@ import java.util.Optional;
 
 /**
  * La prima finestra mostrata all'avvio: chiede se leggere e salvare i dati nella cartella
- * (estensioni 1 e 2) o nel database MySQL (estensione 5). La scelta vale fino alla chiusura.
+ * ({@code informazioni} e {@code utenti.txt}) o nel database MySQL. La scelta vale fino alla chiusura.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class StorageChooser {

@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Estensione 5: gli utenti del login nella tabella {@code utenti} di MySQL (username e hash bcrypt
+ * Gli utenti del login nella tabella {@code utenti} di MySQL (username e hash bcrypt
  * della password). L'utente iniziale admin / admin è già inserito da {@code schema_database.sql}.
  */
 @RequiredArgsConstructor

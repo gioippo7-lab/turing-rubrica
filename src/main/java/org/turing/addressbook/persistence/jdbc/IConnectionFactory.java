@@ -4,7 +4,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
- * Estensione 5: da dove i repository JDBC prendono le connessioni. Nell'applicazione è
+ * Da dove i repository JDBC prendono le connessioni. Nell'applicazione è
  * {@link DatabaseConfig} (MySQL); nei test un database in memoria.
  */
 @FunctionalInterface

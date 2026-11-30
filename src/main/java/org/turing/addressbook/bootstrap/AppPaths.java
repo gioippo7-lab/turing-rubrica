@@ -31,22 +31,22 @@ public record AppPaths(@NonNull Path directory) {
                 Path.of(System.getProperty("user.dir"))));
     }
 
-    /** File unico della traccia base (usato da {@code FilePersonaRepository}). */
+    /** File unico con tutte le persone, una per riga (usato da {@code FilePersonaRepository}). */
     public Path dataFile() {
         return directory.resolve(DATA_FILE_NAME);
     }
 
-    /** Cartella con un file per persona dell'estensione 1 (usata da {@code FolderPersonaRepository}). */
+    /** Cartella con un file per persona (usata da {@code FolderPersonaRepository}). */
     public Path dataFolder() {
         return directory.resolve(DATA_FOLDER_NAME);
     }
 
-    /** Utenti che possono accedere, dell'estensione 2 (usato da {@code FileUtenteRepository}). */
+    /** Utenti che possono accedere (usato da {@code FileUtenteRepository}). */
     public Path usersFile() {
         return directory.resolve(USERS_FILE_NAME);
     }
 
-    /** Credenziali di MySQL, dell'estensione 5 (lette da {@code DatabaseConfig}). */
+    /** Credenziali di MySQL (lette da {@code DatabaseConfig}). */
     public Path databaseCredentialsFile() {
         return directory.resolve(DATABASE_CREDENTIALS_FILE_NAME);
     }

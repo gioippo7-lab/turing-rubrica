@@ -27,7 +27,6 @@ public final class PersonaService implements IPersonaService {
     @NonNull
     private final IPersonaRepository repository;
 
-    // La traccia cita Vector "ad esempio": se richiesto basta sostituire con new Vector<>().
     private final List<Persona> personas = new ArrayList<>();
     private final List<Runnable> changeListeners = new CopyOnWriteArrayList<>();
 

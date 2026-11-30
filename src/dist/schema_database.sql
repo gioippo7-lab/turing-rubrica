@@ -1,4 +1,4 @@
--- Rubrica - estensione 5: schema del database MySQL (8.0 o successivo).
+-- Rubrica: schema del database MySQL (8.0 o successivo).
 -- Si può eseguire più volte senza perdere dati:
 --   mysql -u root -p < schema_database.sql
 -- oppure aprirlo ed eseguirlo in MySQL Workbench.

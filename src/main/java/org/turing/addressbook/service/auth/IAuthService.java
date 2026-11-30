@@ -4,7 +4,7 @@ import org.turing.addressbook.model.auth.Utente;
 
 import java.util.Optional;
 
-/** Estensione 2: accesso alla rubrica con username e password. */
+/** Accesso alla rubrica con username e password. */
 public interface IAuthService {
 
     /**

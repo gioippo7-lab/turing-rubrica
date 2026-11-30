@@ -55,7 +55,7 @@ class FilePersonaRepositoryTest {
     }
 
     @Test
-    void loadsAssignmentExampleLines() throws IOException {
+    void loadsExampleLines() throws IOException {
         Files.writeString(dataFile, """
                 Steve;Jobs;via Cupertino 13;0612344;56
                 Bill;Gates;via Redmond 10;06688989;60
@@ -161,7 +161,7 @@ class FilePersonaRepositoryTest {
     // --- salvataggio -------------------------------------------------------------------------
 
     @Test
-    void savesOneLinePerPersonaInAssignmentFormat() throws IOException {
+    void savesOneLinePerPersonaInSemicolonFormat() throws IOException {
         repository.saveAll(List.of(STEVE, BILL, BABBAGE));
 
         assertEquals(List.of(
@@ -222,10 +222,10 @@ class FilePersonaRepositoryTest {
         assertEquals(List.of("informazioni.txt"), filesInDirectory());
     }
 
-    // --- casi di test della traccia ----------------------------------------------------------
+    // --- dati tra un avvio e l'altro ---------------------------------------------------------
 
     @Test
-    void assignmentCase4_dataSurvivesClosingAndReopening() {
+    void dataSurvivesClosingAndReopening() {
         new FilePersonaRepository(dataFile.toFile()).saveAll(List.of(STEVE, BILL, BABBAGE));
 
         FilePersonaRepository reopened = new FilePersonaRepository(dataFile.toFile());
@@ -237,7 +237,7 @@ class FilePersonaRepositoryTest {
     }
 
     @Test
-    void assignmentCase5_fileContentMatchesPersonasInOrder() throws IOException {
+    void fileContentMatchesPersonasInOrder() throws IOException {
         List<Persona> personas = List.of(BABBAGE, STEVE, new Persona("Mario", "Rossi", "", "", 30));
         repository.saveAll(personas);
 

@@ -14,9 +14,9 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 /**
- * Estensione 5: i parametri di connessione a MySQL, letti da {@code credenziali_database.properties}
- * (fuori dal jar, così si cambiano senza ricompilare). Le chiavi sono quelle della traccia,
- * più {@code database} facoltativa:
+ * I parametri di connessione a MySQL, letti da {@code credenziali_database.properties}
+ * (fuori dal jar, così si cambiano senza ricompilare). Le chiavi sono queste
+ * ({@code database} è facoltativa):
  * <pre>
  * username=root
  * password=root

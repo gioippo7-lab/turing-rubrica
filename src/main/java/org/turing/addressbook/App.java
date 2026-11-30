@@ -55,7 +55,7 @@ public final class App {
             return;
         }
 
-        // Estensione 2: la finestra di login, mostrata da sola dopo la scelta.
+        // Login: la finestra principale si apre solo dopo un accesso riuscito.
         IAuthService auth = new AuthService(storage.users(), new PasswordHasher());
         try {
             auth.ensureDefaultUser(); // nessun utente ancora: crea admin / admin

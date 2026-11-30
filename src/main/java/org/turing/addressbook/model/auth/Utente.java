@@ -3,8 +3,8 @@ package org.turing.addressbook.model.auth;
 import java.util.Objects;
 
 /**
- * Estensione 2: un utente che può accedere alla rubrica. La traccia chiede username e password;
- * la password non viene mai conservata in chiaro, ma solo come hash (vedi {@code PasswordHasher}).
+ * Un utente che può accedere alla rubrica, con username e password. La password non viene mai
+ * conservata in chiaro, ma solo come hash (vedi {@code PasswordHasher}).
  *
  * @param username     nome con cui l'utente accede
  * @param passwordHash hash bcrypt della password, nel formato {@code $2b$costo$sale+hash}

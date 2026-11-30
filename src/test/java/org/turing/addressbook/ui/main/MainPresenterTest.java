@@ -85,7 +85,7 @@ class MainPresenterTest {
     // --- Nuovo -------------------------------------------------------------------------------
 
     @Test
-    void assignmentCase1_newPersonaIsAddedAndSaved() {
+    void newPersonaIsAddedAndSaved() {
         addThroughNewButton(STEVE);
 
         assertEquals(List.of(Persona.empty()), view.editorOpenedWith, "l'editor deve aprirsi con tutti i campi vuoti");
@@ -107,7 +107,7 @@ class MainPresenterTest {
     // --- Modifica ----------------------------------------------------------------------------
 
     @Test
-    void assignmentCase2_editOpensEditorWithSelectedPersona() {
+    void editOpensEditorWithSelectedPersona() {
         addThroughNewButton(STEVE);
         addThroughNewButton(BILL);
         view.selectedIndex = 1;
@@ -133,7 +133,7 @@ class MainPresenterTest {
     }
 
     @Test
-    void editWithoutSelectionShowsAssignmentMessage() {
+    void editWithoutSelectionShowsWarning() {
         addThroughNewButton(STEVE);
 
         presenter.edit();
@@ -157,7 +157,7 @@ class MainPresenterTest {
     // --- Elimina -----------------------------------------------------------------------------
 
     @Test
-    void deleteWithoutSelectionShowsAssignmentMessage() {
+    void deleteWithoutSelectionShowsWarning() {
         addThroughNewButton(STEVE);
 
         presenter.delete();
@@ -168,7 +168,7 @@ class MainPresenterTest {
     }
 
     @Test
-    void deleteAsksAssignmentConfirmationAndNoKeepsPersona() {
+    void deleteAsksConfirmationAndNoKeepsPersona() {
         addThroughNewButton(STEVE);
         addThroughNewButton(BILL);
         view.selectedIndex = 1;
@@ -196,7 +196,7 @@ class MainPresenterTest {
     }
 
     @Test
-    void assignmentCase3_deleteTheMiddleOneThenEditTheLast() {
+    void deleteTheMiddleOneThenEditTheLast() {
         addThroughNewButton(STEVE);
         addThroughNewButton(BILL);
         addThroughNewButton(BABBAGE);

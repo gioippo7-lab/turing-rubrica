@@ -15,7 +15,7 @@ import java.util.UUID;
 
 /**
  * Un database H2 in memoria, in modalità compatibile con MySQL, creato eseguendo il vero
- * {@code src/dist/schema_database.sql}: così i test verificano anche lo schema consegnato.
+ * {@code src/dist/schema_database.sql}: così i test verificano anche lo schema distribuito con l'applicazione.
  * Ogni istanza è un database nuovo e indipendente.
  */
 public final class H2Database implements IConnectionFactory {

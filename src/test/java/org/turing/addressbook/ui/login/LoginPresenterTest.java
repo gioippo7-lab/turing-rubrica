@@ -90,7 +90,7 @@ class LoginPresenterTest {
     }
 
     @Test
-    void wrongCredentialsShowTheAssignmentMessageAndKeepTheLoginOpen() {
+    void wrongCredentialsShowLoginErratoAndKeepTheLoginOpen() {
         typeAndLogin("admin", "sbagliata");
 
         assertEquals(List.of("Login errato"), view.errors);

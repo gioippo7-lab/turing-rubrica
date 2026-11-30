@@ -299,10 +299,10 @@ class FolderPersonaRepositoryTest {
         assertEquals(List.of("Persona1.txt"), filesInFolder());
     }
 
-    // --- casi di test della traccia, con il service vero ------------------------------------
+    // --- dati tra un avvio e l'altro, con il service vero ------------------------------------
 
     @Test
-    void assignmentCase4_dataSurvivesClosingAndReopening() throws IOException {
+    void dataSurvivesClosingAndReopening() throws IOException {
         IPersonaService first = new PersonaService(new FolderPersonaRepository(folder.toFile()));
         first.load();
         first.add(STEVE);

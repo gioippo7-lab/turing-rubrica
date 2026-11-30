@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Estensione 2: gli utenti in {@code utenti.txt}, una riga {@code username;hash} per utente.
+ * Gli utenti del login in {@code utenti.txt}, una riga {@code username;hash} per utente.
  * <p>
  * A differenza della rubrica, una riga malformata è un errore e non viene saltata: se il file
  * si rovinasse e venisse letto come vuoto, all'avvio si ricreerebbe l'utente admin/admin.

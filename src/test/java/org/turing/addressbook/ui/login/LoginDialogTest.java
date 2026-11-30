@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
-/** La finestra di login vera: componenti della traccia e collegamento al presenter. */
+/** La finestra di login vera: campi, bottone LOGIN e collegamento al presenter. */
 class LoginDialogTest {
 
     private IAuthService auth;
@@ -69,7 +69,7 @@ class LoginDialogTest {
     }
 
     @Test
-    void hasTheAssignmentFieldsAndLoginButton() throws Exception {
+    void hasUserAndPasswordFieldsAndLoginButton() throws Exception {
         LoginDialog dialog = onEdt(() -> new LoginDialog(auth));
         try {
             assertEquals("Login - Rubrica", dialog.getTitle());

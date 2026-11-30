@@ -10,20 +10,20 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PersonaFormatTest {
 
-    private static final String ASSIGNMENT_LINE = "Steve;Jobs;via Cupertino 13;0612344;56";
+    private static final String EXAMPLE_LINE = "Steve;Jobs;via Cupertino 13;0612344;56";
 
     private static Persona steveJobs() {
         return new Persona("Steve", "Jobs", "via Cupertino 13", "0612344", 56);
     }
 
     @Test
-    void formatsAssignmentExample() {
-        assertEquals(ASSIGNMENT_LINE, PersonaFormat.format(steveJobs()));
+    void formatsExampleLine() {
+        assertEquals(EXAMPLE_LINE, PersonaFormat.format(steveJobs()));
     }
 
     @Test
-    void parsesAssignmentExample() {
-        assertEquals(steveJobs(), PersonaFormat.parse(ASSIGNMENT_LINE));
+    void parsesExampleLine() {
+        assertEquals(steveJobs(), PersonaFormat.parse(EXAMPLE_LINE));
     }
 
     @Test

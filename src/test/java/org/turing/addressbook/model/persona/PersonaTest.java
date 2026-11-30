@@ -35,7 +35,7 @@ class PersonaTest {
     }
 
     @Test
-    void fullConstructorAssignsFieldsInAssignmentOrder() {
+    void fullConstructorAssignsFieldsInDeclarationOrder() {
         Persona p = steveJobs();
 
         assertEquals("Steve", p.getNome());

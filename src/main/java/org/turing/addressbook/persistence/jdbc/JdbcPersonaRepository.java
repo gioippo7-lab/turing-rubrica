@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Estensione 5: le persone nella tabella {@code persone} di MySQL, via JDBC. Stesso contratto
+ * Le persone nella tabella {@code persone} di MySQL, via JDBC. Stesso contratto
  * delle versioni su file, quindi il resto dell'applicazione non cambia (pattern Strategy).
  * <p>
  * {@link #saveAll(List)} cancella e reinserisce tutte le righe in un'unica transazione: o riesce

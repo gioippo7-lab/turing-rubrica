@@ -23,7 +23,7 @@ import static org.turing.addressbook.model.persona.PersonaConstraints.PHONE_FORB
 import static org.turing.addressbook.model.persona.PersonaConstraints.PHONE_MISSING;
 
 /**
- * Una persona della rubrica. Nome della classe e dei campi sono quelli imposti dalla traccia.
+ * Una persona della rubrica: nome, cognome, indirizzo, telefono ed età.
  * <p>
  * È immutabile (Lombok {@code @Value}): una volta creata non cambia, quindi si può passare tra
  * gli strati senza copie difensive. Per "modificarla" si crea una nuova persona con i metodi

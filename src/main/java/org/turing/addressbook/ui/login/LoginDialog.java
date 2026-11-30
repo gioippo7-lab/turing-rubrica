@@ -30,8 +30,8 @@ import java.awt.event.KeyEvent;
 import java.util.Optional;
 
 /**
- * Estensione 2: la finestra di login, l'unica mostrata all'avvio, con i campi Utente e Password
- * e il bottone LOGIN, nella toolbar in alto come in tutte le finestre (estensione 3).
+ * La finestra di login, mostrata all'avvio prima della finestra principale, con i campi Utente e
+ * Password e il bottone LOGIN nella toolbar in alto, come in tutte le finestre.
  * È modale: {@code setVisible(true)} ritorna quando il login riesce
  * (e la finestra si chiude) oppure quando l'utente la chiude. Invio = LOGIN, Esc = chiudi.
  */

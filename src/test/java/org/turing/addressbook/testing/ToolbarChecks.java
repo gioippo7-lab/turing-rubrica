@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Controlli comuni dell'estensione 3 sulle finestre: i bottoni stanno solo nella toolbar in alto. */
+/** Controlli comuni sulle finestre: i bottoni stanno solo nella toolbar in alto. */
 public final class ToolbarChecks {
 
     private ToolbarChecks() {
@@ -23,7 +23,7 @@ public final class ToolbarChecks {
 
     /**
      * Verifica che la finestra abbia in alto una toolbar fissa con esattamente questi bottoni
-     * (testo e icona), che in basso non ci sia più la pulsantiera e che non ci siano altri bottoni.
+     * (testo e icona), che in basso non ci siano bottoni e che non ce ne siano altri.
      *
      * @return la toolbar
      */
@@ -31,7 +31,7 @@ public final class ToolbarChecks {
         BorderLayout layout = assertInstanceOf(BorderLayout.class, contentPane.getLayout());
         JToolBar toolbar = assertInstanceOf(JToolBar.class, layout.getLayoutComponent(BorderLayout.NORTH),
                 "in alto ci deve essere la toolbar");
-        assertNull(layout.getLayoutComponent(BorderLayout.SOUTH), "la pulsantiera in basso non c'è più");
+        assertNull(layout.getLayoutComponent(BorderLayout.SOUTH), "in basso non ci devono essere bottoni");
         assertFalse(toolbar.isFloatable());
 
         List<String> toolbarTexts = new ArrayList<>();
